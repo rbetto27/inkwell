@@ -75,6 +75,7 @@
                     new { Id = "Stream",     Name = "The Stream",     Desc = "Microblog, threaded notes",                Family = "Modern" },
                     new { Id = "Newsletter", Name = "The Newsletter", Desc = "Subscribe-first, digest layout",           Family = "Modern" },
                     new { Id = "Catalog",    Name = "The Catalog",    Desc = "Boxed card list, thumbnail-left",          Family = "Modern" },
+                    new { Id = "Bienaventura2", Name = "Bienaventura2", Desc = "Catalog list, cover banner, no date", Family = "Modern" },
                     // Editorial family
                     new { Id = "Magazine",   Name = "The Magazine",   Desc = "Issue masthead, hero, multi-author",       Family = "Editorial" },
                     new { Id = "Journal",    Name = "The Journal",    Desc = "Column + sidebar of recent letters",       Family = "Editorial" },
@@ -333,7 +334,7 @@
                                                 }
                                             </div>
                                         }
-                                        else if (layout.Id == "Catalog")
+                                        else if (layout.Id == "Catalog" || layout.Id == "Bienaventura2")
                                         {
                                             @* Catalog: single-column boxed cards, thumbnail-left *@
                                             <div style="width:64px;display:flex;flex-direction:column;gap:3px;">
@@ -396,7 +397,7 @@
                 var currentInkwellPresetName = inkwellPresets.FirstOrDefault(p => p.Id == currentInkwellPreset)?.Name ?? currentInkwellPreset;
             }
             <p class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Colour preset — Editorial, Review and Modern layouts</p>
-            <p class="text-[10px] text-muted-foreground mb-3">Governs Magazine, Journal, Notebook, Studio, Broadsheet, Almanac, Verdict, Feed, Reader, Showcase, Bento, Timeline, Stream, Newsletter and Catalog. Active: <strong>@currentInkwellPresetName</strong></p>
+            <p class="text-[10px] text-muted-foreground mb-3">Governs Magazine, Journal, Notebook, Studio, Broadsheet, Almanac, Verdict, Feed, Reader, Showcase, Bento, Timeline, Stream, Newsletter, Catalog and Bienaventura2. Active: <strong>@currentInkwellPresetName</strong></p>
             <div class="grid grid-cols-3 gap-2">
                 @foreach (var ip in inkwellPresets)
                 {

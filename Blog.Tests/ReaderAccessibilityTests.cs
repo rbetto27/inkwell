@@ -95,7 +95,7 @@ public class ReaderAccessibilityTests
     [Fact]
     public void Icon_only_navbar_buttons_are_named()
     {
-        foreach (var name in new[] { "Magazine", "Classic", "Grid", "Modern", "Default", "Feed" })
+        foreach (var name in new[] { "Magazine", "Classic", "Grid", "Modern", "Default", "Feed", "Bienaventura2" })
         {
             var html = Web($"Views/Shared/Components/Navbar/{name}.cshtml");
             Assert.Contains("aria-label=\"Open menu\"", html);

@@ -37,6 +37,7 @@ public class NavbarViewComponent : ViewComponent
             SiteName = userSettings.SiteName,
             Tagline = userSettings.SiteDescription,
             SiteLogoUrl = userSettings.SiteLogoUrl,
+            SiteCoverUrl = userSettings.SiteCoverUrl,
             Pages = navPages,
             Categories = categories
         };
@@ -48,7 +49,7 @@ public class NavbarViewComponent : ViewComponent
 
         // Select layout variant — only render views that actually exist
         var supportedNavbarLayouts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            { "Neutral", "Magazine", "Grid", "Minimal", "Classic", "Modern", "Feed" };
+            { "Neutral", "Magazine", "Grid", "Minimal", "Classic", "Modern", "Feed", "Bienaventura2" };
         var layoutSetting = await _themeSettings.GetByKeyAsync(ownerId, "layout-navbar");
         var raw = layoutSetting?.EffectiveValue ?? "Neutral";
         var layout = supportedNavbarLayouts.Contains(raw) ? raw : "Neutral";

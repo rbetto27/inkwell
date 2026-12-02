@@ -1,0 +1,65 @@
+@model Blog.Web.Models.NavbarViewModel
+@{
+    var sortedPages = Model.Links;
+}
+
+@* BIENAVENTURA2 — Catalog's list, with the menu in the top bar and the cover as a banner.
+   No date and no dotted rules. *@
+<header x-data="{ mobileOpen: false }" class="ink-nav-bienaventura2 w-full" style="background: var(--background);">
+
+    <div class="sticky top-0 z-50" style="background: var(--background);">
+        <div class="container xl:max-w-6xl mx-auto px-4 flex items-center" style="min-height: 3rem; padding-inline-end: 3.25rem;">
+            <nav class="ink-b2-links" aria-label="@Model.SiteName">
+                <a href="/">@Text["Public.Nav.Home"]</a>
+                @foreach (var navPage in sortedPages.Where(l => l.Depth == 0).Take(4))
+                {
+                    <a href="@navPage.Href" target="@(navPage.OpenInNewTab ? "_blank" : null)" rel="@(navPage.OpenInNewTab ? "noopener" : null)">@navPage.Title</a>
+                }
+            </nav>
+
+            <button type="button" @@click="mobileOpen = !mobileOpen" :aria-expanded="mobileOpen" aria-label="Open menu" class="ink-b2-burger">
+                <i class="bi bi-list text-xl" aria-hidden="true"></i>
+            </button>
+
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <a href="/admin/dashboard" class="ink-b2-dash">Dashboard</a>
+            }
+        </div>
+
+        <div x-show="mobileOpen" x-transition class="md:hidden" style="background: var(--background);">
+            <div class="ink-b2-drawer container xl:max-w-6xl mx-auto px-4 py-2">
+                <a href="/">@Text["Public.Nav.Home"]</a>
+                @foreach (var p in sortedPages)
+                {
+                    <a href="@p.Href" target="@(p.OpenInNewTab ? "_blank" : null)" rel="@(p.OpenInNewTab ? "noopener" : null)">@if (p.Depth > 0) { <span aria-hidden="true">— </span> }@p.Title</a>
+                }
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <a href="/admin/dashboard">Dashboard</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="container xl:max-w-6xl mx-auto px-4" style="padding-top: 0.75rem;">
+        @if (!string.IsNullOrEmpty(Model.SiteCoverUrl))
+        {
+            <a href="/">
+                <img src="@Model.SiteCoverUrl" alt="@Model.SiteName" class="ink-bienaventura2-banner" />
+            </a>
+        }
+        else if (!string.IsNullOrEmpty(Model.SiteLogoUrl))
+        {
+            <a href="/" class="flex justify-center" style="padding-block: 1.5rem;">
+                <img src="@Model.SiteLogoUrl" alt="@Model.SiteName" class="object-contain" style="height: clamp(96px, 16vw, 160px);" />
+            </a>
+        }
+        else
+        {
+            <a href="/" class="flex justify-center hover:opacity-80" style="padding-block: 1.5rem; font-size: clamp(1.75rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.02em; color: var(--foreground); text-decoration: none;">@Model.SiteName</a>
+        }
+    </div>
+
+    <partial name="_NavSearch" />
+</header>

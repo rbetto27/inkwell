@@ -229,7 +229,7 @@ public class ThemeSettingsController : Controller
         var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var validLayouts = new[] { "Neutral", "Magazine", "Grid", "Minimal", "Classic", "Modern",
             "Feed", "Reader", "Showcase", "Bento", "Timeline", "Stream", "Newsletter", "Journal",
-            "Notebook", "Studio", "Broadsheet", "Almanac", "Verdict", "Catalog" };
+            "Notebook", "Studio", "Broadsheet", "Almanac", "Verdict", "Catalog", "Bienaventura2" };
 
         // LowercaseUrls routing option lowercases route values — normalise back to PascalCase
         var normalised = validLayouts.FirstOrDefault(l =>
@@ -246,18 +246,18 @@ public class ThemeSettingsController : Controller
         // Seed if not yet created
         await _themeSettings.SeedDefaultsAsync(userId, GetDefaultSettings());
 
-        // Footer/Navbar views only exist for the original 6 layouts — map new layouts to the nearest supported variant
+        // Most layouts borrow a navbar and footer. Feed and Bienaventura2 have their own navbar;
+        // Bienaventura2's footer stays Neutral, the same as Catalog.
         var footerNavbarMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             { "Feed",       "Neutral"  }, { "Reader",     "Minimal"  }, { "Showcase",   "Modern"   },
             { "Bento",      "Grid"     }, { "Timeline",   "Neutral"  }, { "Stream",     "Neutral"  },
             { "Newsletter", "Minimal"  }, { "Journal",    "Classic"  }, { "Notebook",   "Classic"  },
             { "Studio",     "Magazine" }, { "Broadsheet", "Classic"  }, { "Almanac",    "Neutral"  },
-            { "Verdict",    "Modern"   }, { "Catalog",    "Neutral"  },
+            { "Verdict",    "Modern"   }, { "Catalog",    "Neutral"  }, { "Bienaventura2", "Neutral" },
         };
         var footerLayout = footerNavbarMap.TryGetValue(presetId, out var fl) ? fl : presetId;
-        // Navbar has an extra Feed view; others fall back same as footer
-        var navbarLayout = presetId == "Feed" ? "Feed" : footerLayout;
+        var navbarLayout = presetId is "Feed" or "Bienaventura2" ? presetId : footerLayout;
 
         var updates = new List<CustomThemeSetting>
         {

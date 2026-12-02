@@ -16,7 +16,7 @@ namespace Blog.Tests;
 public class NavbarMenuVisibilitySourceTests
 {
     // The variants NavbarViewComponent can render; Default.cshtml is not reachable (unknown values fall back to Neutral).
-    private static readonly string[] Reachable = { "Neutral", "Magazine", "Grid", "Minimal", "Classic", "Modern", "Feed" };
+    private static readonly string[] Reachable = { "Neutral", "Magazine", "Grid", "Minimal", "Classic", "Modern", "Feed", "Bienaventura2" };
 
     private static string Root()
     {

@@ -1827,6 +1827,40 @@ html[data-theme="dark"] body.inkwell-root:not([data-preset="ink"]):not([data-pre
    ============================================================= */
 header:has(> .ink-nav-search), nav:has(> .ink-nav-search) { position: relative; }
 .ink-nav-search { position: absolute; inset-inline-end: 12px; top: 10px; z-index: 40; font-family: var(--sans); }
+header.ink-nav-bienaventura2 > .ink-nav-search { top: 6px; z-index: 60; }
+header.ink-nav-bienaventura2 > .ink-nav-search > summary { color: var(--primary); }
+.ink-bienaventura2-banner { display: block; width: 100%; height: clamp(168px, 28vw, 280px); object-fit: cover; }
+.ink-b2-links { display: none; align-items: center; gap: 1.75rem; min-width: 0; }
+.ink-b2-burger { display: inline-flex; align-items: center; background: none; border: 0; padding: 0; color: var(--primary); cursor: pointer; }
+.ink-b2-dash { display: none; margin-inline-start: auto; }
+.ink-b2-drawer { display: flex; flex-direction: column; }
+@media (min-width: 768px) {
+  .ink-b2-links { display: flex; }
+  .ink-b2-burger { display: none; }
+  .ink-b2-dash { display: inline; }
+}
+.ink-nav-bienaventura2 a,
+.ink-nav-bienaventura2 .ink-b2-dash {
+  text-decoration: none;
+}
+.ink-nav-bienaventura2 .ink-b2-links a,
+.ink-nav-bienaventura2 .ink-b2-drawer a,
+.ink-nav-bienaventura2 .ink-b2-dash {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.ink-nav-bienaventura2 .ink-b2-links a:hover,
+.ink-nav-bienaventura2 .ink-b2-drawer a:hover,
+.ink-nav-bienaventura2 .ink-b2-dash:hover {
+  color: var(--primary);
+  text-decoration: none;
+  opacity: 0.65;
+}
+.ink-b2-drawer a { display: block; padding: 0.6rem 0; }
 .ink-nav-search > summary {
   list-style: none; cursor: pointer; width: 36px; height: 36px; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center; color: var(--fg-meta);
