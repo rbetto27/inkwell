@@ -14,7 +14,7 @@ else
     var authorImage = !string.IsNullOrEmpty(Model.AvatarUrl)
         ? Model.AvatarUrl
         : $"/avatar/{Uri.EscapeDataString(string.IsNullOrEmpty(Model.AuthorName) ? "A" : Model.AuthorName)}";
-    var authorLine = string.IsNullOrEmpty(Model.AuthorName) ? "Anonymous" : Model.AuthorName;
+    var authorLine = string.IsNullOrEmpty(Model.AuthorName) ? Text["Public.Comments.Anonymous"] : Model.AuthorName;
     if (!string.IsNullOrEmpty(Model.AuthorCredentials)) { authorLine += $", {Model.AuthorCredentials}"; }
 
     ViewData["Weights"] = roundup.Weights;
@@ -23,7 +23,7 @@ else
 
         @* ── Breadcrumb ─────────────────────────────────────────── *@
         <nav aria-label="Breadcrumb" style="padding:var(--sp-6) 0;font-size:var(--fs-sm);color:var(--fg-meta);">
-            <a href="/" style="color:inherit;">Home</a>
+            <a href="/" style="color:inherit;">@Text["Public.Nav.Home"]</a>
             <span aria-hidden="true"> › </span>
             @if (Model.Categories.Any())
             {
@@ -69,7 +69,7 @@ else
                             @Dates.Medium(Model.PublishedAt)
                         </time>
                     }
-                    <span class="vd-reading-time">@Blog.Core.Services.TextHelper.ReadingMinutes(Model.Plaintext, Model.Html) min read</span>
+                    <span class="vd-reading-time">@Text.Get("Public.Post.ReadingTime", ("count", Blog.Core.Services.TextHelper.ReadingMinutes(Model.Plaintext, Model.Html).ToString(CultureInfo.InvariantCulture)))</span>
 
                     <span class="vd-trust-badge">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>

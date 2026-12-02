@@ -5,12 +5,12 @@
     variant gets the same control without layout-specific markup.
 *@
 <details class="ink-nav-search">
-    <summary aria-label="Search this site" title="Search">
+    <summary aria-label="@(Text["Public.Search.Open"])" title="@(Text["Public.Search.Title"])">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </summary>
     <form method="get" action="/search" role="search" class="ink-nav-search__form">
-        <input type="search" name="q" placeholder="Search articles…" aria-label="Search articles" autocomplete="off" required minlength="2" />
-        <button type="submit">Search</button>
+        <input type="search" name="q" placeholder="@(Text["Public.Search.Placeholder"])" aria-label="@(Text["Public.Search.Label"])" autocomplete="off" required minlength="2" />
+        <button type="submit">@Text["Public.Search.Submit"]</button>
     </form>
 </details>
 <script>

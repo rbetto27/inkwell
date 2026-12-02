@@ -167,9 +167,10 @@ else
 
     @if (blogLayout == "Magazine")
     {
-        <section class="ink-comments" id="comments" tabindex="-1" data-comment-token-url="/@Model.Slug/comment-token">
+        <section class="ink-comments" id="comments" tabindex="-1" data-comment-token-url="/@Model.Slug/comment-token"
+                 data-comment-failed="@(Text["Public.Comments.SendFailed"])" data-comment-offline="@(Text["Public.Comments.SendFailedConnection"])" data-link-copied="@(Text["Public.Comments.LinkCopied"])">
             <h2 class="ink-comments-title">
-                Letters <span class="meta" style="font-weight:400;">(@comments.Count)</span>
+                @Text["Public.Comments.Letters"] <span class="meta" style="font-weight:400;">(@comments.Count)</span>
             </h2>
             <div style="display:flex;flex-direction:column;gap:var(--sp-6);margin-bottom:var(--sp-10);">
                 @foreach (var comment in comments)
@@ -178,24 +179,24 @@ else
                 }
             </div>
             <div class="ink-comment-form">
-                <h3 id="comment-form-heading">Leave a letter</h3>
+                <h3 id="comment-form-heading">@Text["Public.Comments.LeaveLetter"]</h3>
                 <div class="ink-form-alert" role="status" aria-live="polite" id="comment-status" data-comment-status hidden></div>
                 <form method="post" action="/@Model.Slug/comment" style="display:flex;flex-direction:column;gap:var(--sp-6);" aria-labelledby="comment-form-heading" aria-describedby="comment-status" data-comment-form>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-6);">
                         <div>
-                            <label class="eyebrow" for="comment-name" style="display:block;margin-bottom:var(--sp-2);">Name *</label>
-                            <input type="text" id="comment-name" name="authorName" class="ink-input" required autocomplete="name" placeholder="Your name" value="@draftName" />
+                            <label class="eyebrow" for="comment-name" style="display:block;margin-bottom:var(--sp-2);">@Text["Public.Comments.Name"] *</label>
+                            <input type="text" id="comment-name" name="authorName" class="ink-input" required autocomplete="name" placeholder="@(Text["Public.Comments.NamePlaceholder"])" value="@draftName" />
                         </div>
                         <div>
-                            <label class="eyebrow" for="comment-email" style="display:block;margin-bottom:var(--sp-2);">Email *</label>
-                            <input type="email" id="comment-email" name="authorEmail" class="ink-input" required autocomplete="email" placeholder="you@example.com" value="@draftEmail" />
+                            <label class="eyebrow" for="comment-email" style="display:block;margin-bottom:var(--sp-2);">@Text["Public.Comments.Email"] *</label>
+                            <input type="email" id="comment-email" name="authorEmail" class="ink-input" required autocomplete="email" placeholder="@(Text["Public.Comments.EmailPlaceholder"])" value="@draftEmail" />
                         </div>
                     </div>
                     <div>
-                        <label class="eyebrow" for="comment-content" style="display:block;margin-bottom:var(--sp-2);">Letter *</label>
+                        <label class="eyebrow" for="comment-content" style="display:block;margin-bottom:var(--sp-2);">@Text["Public.Comments.Letter"] *</label>
                         <textarea id="comment-content" name="content" rows="5" class="ink-input" required
                                   style="resize:vertical;border:1px solid var(--ink-black);padding:var(--sp-3);border-radius:var(--r-1);font-family:var(--serif);font-size:var(--fs-body);line-height:var(--lh-prose);"
-                                  placeholder="Write your thoughts…">@draftContent</textarea>
+                                  placeholder="@(Text["Public.Comments.LetterPlaceholder"])">@draftContent</textarea>
                     </div>
                     <partial name="_CommentSpamFields" view-data="ViewData" />
                     @if (!string.IsNullOrEmpty(reCaptchaSiteKey))
@@ -205,7 +206,7 @@ else
                         </div>
                     }
                     <div>
-                        <button type="submit" class="ink-btn">Post letter</button>
+                        <button type="submit" class="ink-btn">@Text["Public.Comments.PostLetter"]</button>
                     </div>
                 </form>
             </div>
@@ -213,10 +214,11 @@ else
     }
     else
     {
-        <section class="max-w-4xl mx-auto px-4 py-8 lg:py-12" id="comments" tabindex="-1" data-comment-token-url="/@Model.Slug/comment-token">
+        <section class="max-w-4xl mx-auto px-4 py-8 lg:py-12" id="comments" tabindex="-1" data-comment-token-url="/@Model.Slug/comment-token"
+                 data-comment-failed="@(Text["Public.Comments.SendFailed"])" data-comment-offline="@(Text["Public.Comments.SendFailedConnection"])" data-link-copied="@(Text["Public.Comments.LinkCopied"])">
             <div>
                 <h2 class="text-xl font-medium mb-6 border-b border-dashed pb-2" style="border-color: var(--border);">
-                    Comments <span class="text-sm font-normal" style="color: var(--muted-foreground);">(@comments.Count)</span>
+                    @Text["Public.Comments.Heading"] <span class="text-sm font-normal" style="color: var(--muted-foreground);">(@comments.Count)</span>
                 </h2>
                 <div class="space-y-6 mb-10">
                     @foreach (var comment in comments)
@@ -225,21 +227,21 @@ else
                     }
                 </div>
                 <div class="p-6 border border-dashed rounded-xl" style="background: var(--muted); border-color: var(--border);">
-                    <h3 class="text-lg font-medium mb-4" id="comment-form-heading">Leave a Reply</h3>
+                    <h3 class="text-lg font-medium mb-4" id="comment-form-heading">@Text["Public.Comments.LeaveReply"]</h3>
                     <div class="mb-4 p-4 text-sm border border-dashed rounded-lg" role="status" aria-live="polite" id="comment-status" data-comment-status hidden style="background: var(--muted); border-color: var(--border); color: var(--foreground);"></div>
                     <form method="post" action="/@Model.Slug/comment" class="space-y-4" aria-labelledby="comment-form-heading" aria-describedby="comment-status" data-comment-form>
                         <div class="grid md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-medium mb-1" for="comment-name" style="color: var(--foreground);">Name *</label>
+                                <label class="block text-sm font-medium mb-1" for="comment-name" style="color: var(--foreground);">@Text["Public.Comments.Name"] *</label>
                                 <input type="text" id="comment-name" name="authorName" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-primary" style="background: var(--background); border-color: var(--border); color: var(--foreground);" required autocomplete="name" value="@draftName" />
                             </div>
                             <div>
-                                <label class="block text-sm font-medium mb-1" for="comment-email" style="color: var(--foreground);">Email *</label>
+                                <label class="block text-sm font-medium mb-1" for="comment-email" style="color: var(--foreground);">@Text["Public.Comments.Email"] *</label>
                                 <input type="email" id="comment-email" name="authorEmail" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-primary" style="background: var(--background); border-color: var(--border); color: var(--foreground);" required autocomplete="email" value="@draftEmail" />
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium mb-1" for="comment-content" style="color: var(--foreground);">Comment *</label>
+                            <label class="block text-sm font-medium mb-1" for="comment-content" style="color: var(--foreground);">@Text["Public.Comments.Comment"] *</label>
                             <textarea id="comment-content" name="content" rows="4" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-primary resize-y" style="background: var(--background); border-color: var(--border); color: var(--foreground);" required>@draftContent</textarea>
                         </div>
                         <partial name="_CommentSpamFields" view-data="ViewData" />
@@ -249,7 +251,7 @@ else
                                 <div class="g-recaptcha" data-sitekey="@reCaptchaSiteKey"></div>
                             </div>
                         }
-                        <button type="submit" class="px-6 py-2.5 font-medium text-sm rounded-md hover:opacity-90 transition-opacity" style="background: var(--primary); color: var(--primary-foreground);">Post Comment</button>
+                        <button type="submit" class="px-6 py-2.5 font-medium text-sm rounded-md hover:opacity-90 transition-opacity" style="background: var(--primary); color: var(--primary-foreground);">@Text["Public.Comments.PostCommentButton"]</button>
                     </form>
                 </div>
             </div>

@@ -87,7 +87,7 @@
     @* Mobile dropdown *@
     <div x-show="mobileOpen" x-transition class="md:hidden border-t" style="background: var(--background); border-color: var(--border);">
         <div class="px-4 py-3 flex flex-col gap-0">
-            <a href="/" class="py-3 text-sm font-semibold border-b hover:opacity-60" style="border-color: var(--border); color: var(--foreground);">Home</a>
+            <a href="/" class="py-3 text-sm font-semibold border-b hover:opacity-60" style="border-color: var(--border); color: var(--foreground);">@Text["Public.Nav.Home"]</a>
             @foreach (var navPage in sortedPages)
             {
                 <a href="@navPage.Href" target="@(navPage.OpenInNewTab ? "_blank" : null)" rel="@(navPage.OpenInNewTab ? "noopener" : null)" class="py-3 text-sm border-b hover:opacity-60" style="border-color: var(--border); color: var(--foreground);">@if (navPage.Depth > 0) { <span aria-hidden="true">— </span> }@navPage.Title</a>

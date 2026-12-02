@@ -14,24 +14,26 @@
         <div class="mb-1">
             <i class="bi bi-envelope-paper text-3xl" style="color: var(--primary);"></i>
         </div>
-        <h3 class="text-xl font-bold mb-2" style="color: var(--foreground);">Stay in the loop</h3>
-        <p class="text-sm mb-6" style="color: var(--muted-foreground);">Get new articles from @siteName in your inbox. No spam, unsubscribe any time.</p>
+        <h3 class="text-xl font-bold mb-2" style="color: var(--foreground);">@Text["Public.Newsletter.StayInLoop"]</h3>
+        <p class="text-sm mb-6" style="color: var(--muted-foreground);">@Text.Get("Public.Newsletter.GetArticles", ("site", siteName))</p>
 
         <p id="nl-msg" class="text-sm mb-4" style="display:none;"></p>
 
-        <form id="newsletter-form" method="post" action="/newsletter/subscribe" class="flex flex-col gap-3 max-w-md mx-auto" novalidate>
+        <form id="newsletter-form" method="post" action="/newsletter/subscribe" class="flex flex-col gap-3 max-w-md mx-auto" novalidate
+              data-invalid="@(Text["Public.Newsletter.InvalidEmail"])" data-error="@(Text["Public.Newsletter.GenericError"])"
+              data-sending="@(Text["Public.Newsletter.Sending"])" data-subscribe="@(Text["Public.Newsletter.Subscribe"])">
             <input type="hidden" name="__RequestVerificationToken" value="" />
             <div class="flex flex-col sm:flex-row gap-3">
-                <input type="text" name="name" placeholder="Your name (optional)"
+                <input type="text" name="name" placeholder="@(Text["Public.Newsletter.NameOptional"])"
                        class="flex-none sm:w-32 px-4 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-1"
                        style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
-                <input type="email" name="email" placeholder="your@email.com" required
+                <input type="email" name="email" placeholder="@(Text["Public.Newsletter.EmailPlaceholder"])" required
                        class="flex-1 px-4 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-1"
                        style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
                 <button id="nl-btn" type="submit"
                         class="px-5 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
                         style="background: var(--primary); color: var(--primary-foreground);">
-                    Subscribe
+                    @Text["Public.Newsletter.Subscribe"]
                 </button>
             </div>
             @if (!string.IsNullOrEmpty(reCaptchaSiteKey))
@@ -41,7 +43,7 @@
                 </div>
             }
         </form>
-        <p class="text-xs mt-4" style="color: var(--muted-foreground);">We'll send a confirmation email. No spam ever.</p>
+        <p class="text-xs mt-4" style="color: var(--muted-foreground);">@Text["Public.Newsletter.ConfirmNote"]</p>
     </div>
 </section>
 
@@ -62,7 +64,7 @@
 
     function setLoading(on) {
         btn.disabled = on;
-        btn.textContent = on ? 'Sending…' : 'Subscribe';
+        btn.textContent = on ? (form.getAttribute('data-sending') || 'Sending…') : (form.getAttribute('data-subscribe') || 'Subscribe');
         btn.style.opacity = on ? '0.7' : '';
     }
 
@@ -71,7 +73,7 @@
 
         var emailVal = form.querySelector('[name=email]').value.trim();
         if (!emailVal || !emailVal.includes('@@')) {
-            showMsg('Please enter a valid email address.', true);
+            showMsg(form.getAttribute('data-invalid') || 'Please enter a valid email address.', true);
             return;
         }
 
@@ -103,7 +105,7 @@
                 if (typeof grecaptcha !== 'undefined') grecaptcha.reset();
             }
         } catch (_) {
-            showMsg('Something went wrong. Please try again.', true);
+            showMsg(form.getAttribute('data-error') || 'Something went wrong. Please try again.', true);
             setLoading(false);
             if (typeof grecaptcha !== 'undefined') grecaptcha.reset();
         }

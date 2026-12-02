@@ -9,13 +9,34 @@
     var current = shell.Current;
     var crumb = current?.Group;
     var groups = DeskNavigation.GroupOrder.Select(g => (Name: g, Items: shell.Items.Where(i => i.Group == g).ToList())).Where(g => g.Items.Count > 0).ToList();
+    // Nav labels stay English in DeskNavigation (the source the palette also searches). The shell shows the pack.
+    string DeskKey(string prefix, string label)
+    {
+        var built = new System.Text.StringBuilder(prefix);
+        foreach (var word in label.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            built.Append(char.ToUpperInvariant(word[0]));
+            if (word.Length > 1) built.Append(word.AsSpan(1));
+        }
+        return built.ToString();
+    }
+    string L(string label) => Text[DeskKey("Desk.Nav.", label)];
+    string G(string name) => Text["Desk.Group." + name];
+    string C(string label) => Text[DeskKey("Desk.Command.", label)];
+    string Known(string key, string fallback)
+    {
+        var text = Text[key];
+        return string.Equals(text, key, StringComparison.OrdinalIgnoreCase) ? fallback : text;
+    }
+    var schemeLabel = Known("Desk.Shell.Scheme." + shell.ColorScheme, shell.ColorScheme);
+    var roleLabel = string.IsNullOrEmpty(shell.RoleLabel) ? "" : Known("Desk.Role." + shell.RoleLabel, shell.RoleLabel);
 }
 <!DOCTYPE html>
-<html lang="en" data-theme="@shell.ColorScheme">
+<html lang="@Text.Language" data-theme="@shell.ColorScheme">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@title – @shell.SiteName Desk</title>
+    <title>@title – @shell.SiteName @Text["Desk.Shell.TitleSuffix"]</title>
     <meta name="robots" content="noindex,nofollow" />
     <link rel="icon" href="@shell.FaviconUrl" />
 
@@ -34,16 +55,16 @@
 <body class="min-h-screen flex antialiased bg-background text-foreground">
 
     <!-- Sidebar -->
-    <aside id="sidebar" aria-label="Admin navigation" class="w-64 bg-sidebar border-r border-sidebar-border flex flex-col fixed inset-y-0 left-0 z-50 transition-[transform,width] duration-200 transform -translate-x-full md:translate-x-0">
+    <aside id="sidebar" aria-label="@(Text["Desk.Shell.Navigation"])" class="w-64 bg-sidebar border-r border-sidebar-border flex flex-col fixed inset-y-0 left-0 z-50 transition-[transform,width] duration-200 transform -translate-x-full md:translate-x-0">
         <div class="h-14 flex items-center gap-2 px-3 border-b border-sidebar-border">
-            <a href="/admin/dashboard" class="flex items-center gap-2.5 min-w-0 rounded-md px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="@shell.SiteName dashboard">
+            <a href="/admin/dashboard" class="flex items-center gap-2.5 min-w-0 rounded-md px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="@(Text.Get("Desk.Shell.DashboardOf", ("site", shell.SiteName)))">
                 <span class="w-8 h-8 rounded-md bg-sidebar-primary text-sidebar-primary-foreground flex items-center justify-center font-serif text-lg shrink-0" aria-hidden="true">@shell.SiteInitial</span>
                 <span class="desk-rail-hide font-semibold text-sidebar-foreground truncate">@shell.SiteName</span>
             </a>
-            <button type="button" class="desk-rail-toggle hidden md:inline-flex ml-auto desk-btn desk-btn-ghost desk-btn-icon desk-btn-sm" data-rail-toggle aria-label="Collapse sidebar" aria-pressed="false">
+            <button type="button" class="desk-rail-toggle hidden md:inline-flex ml-auto desk-btn desk-btn-ghost desk-btn-icon desk-btn-sm" data-rail-toggle aria-label="@(Text["Desk.Shell.Collapse"])" data-collapse="@(Text["Desk.Shell.Collapse"])" data-expand="@(Text["Desk.Shell.Expand"])" aria-pressed="false">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="15 9 13 12 15 15"/></svg>
             </button>
-            <button type="button" class="md:hidden ml-auto desk-btn desk-btn-ghost desk-btn-icon desk-btn-sm" data-nav-close aria-label="Close menu">
+            <button type="button" class="md:hidden ml-auto desk-btn desk-btn-ghost desk-btn-icon desk-btn-sm" data-nav-close aria-label="@(Text["Desk.Shell.CloseMenu"])">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
         </div>
@@ -63,8 +84,8 @@
                 <div class="desk-nav-group" data-nav-group="@group.Name" data-collapsed="false">
                     @if (!isHome)
                     {
-                        <button type="button" class="desk-nav-group-toggle" data-nav-group-toggle aria-expanded="true" aria-controls="@groupId" title="@group.Name">
-                            <span class="desk-rail-hide">@group.Name</span>
+                        <button type="button" class="desk-nav-group-toggle" data-nav-group-toggle aria-expanded="true" aria-controls="@groupId" title="@G(group.Name)">
+                            <span class="desk-rail-hide">@G(group.Name)</span>
                             <svg class="desk-nav-chevron desk-rail-hide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                         </button>
                     }
@@ -72,12 +93,12 @@
                         @foreach (var item in group.Items)
                         {
                             var badge = shell.BadgeFor(item);
-                            <a href="@item.Href" class="@NavClass(item)" aria-current="@NavCurrent(item)" title="@item.Label">
+                            <a href="@item.Href" class="@NavClass(item)" aria-current="@NavCurrent(item)" title="@L(item.Label)">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(item.Icon)</svg>
-                                <span class="desk-rail-hide flex-1 truncate">@item.Label</span>
+                                <span class="desk-rail-hide flex-1 truncate">@L(item.Label)</span>
                                 @if (badge > 0)
                                 {
-                                    <span class="desk-badge desk-rail-hide pill-warn border" aria-label="@badge waiting">@(badge > 99 ? "99+" : badge.ToString())</span>
+                                    <span class="desk-badge desk-rail-hide pill-warn border" aria-label="@(Text.Get("Desk.Shell.Waiting", ("count", badge.ToString(System.Globalization.CultureInfo.InvariantCulture))))">@(badge > 99 ? "99+" : badge.ToString())</span>
                                 }
                             </a>
                         }
@@ -87,8 +108,8 @@
         </nav>
 
         <div class="p-3 border-t border-sidebar-border space-y-2">
-            <button type="button" class="desk-btn desk-btn-outline desk-btn-sm w-full justify-between" data-cmdk-open aria-label="Open command palette" title="Jump to… (Ctrl K)">
-                <span class="flex items-center gap-2 desk-rail-hide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">@Html.Raw(DeskNavigation.IcSearch)</svg> Jump to…</span>
+            <button type="button" class="desk-btn desk-btn-outline desk-btn-sm w-full justify-between" data-cmdk-open aria-label="@(Text["Desk.Shell.JumpShortcut"])" title="@(Text["Desk.Shell.JumpShortcut"])">
+                <span class="flex items-center gap-2 desk-rail-hide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">@Html.Raw(DeskNavigation.IcSearch)</svg> @Text["Desk.Shell.Jump"]</span>
                 <svg class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">@Html.Raw(DeskNavigation.IcSearch)</svg>
                 <span class="desk-kbd desk-rail-hide" aria-hidden="true">Ctrl K</span>
             </button>
@@ -104,32 +125,32 @@
         <!-- Topbar -->
         <header class="h-14 flex items-center justify-between gap-3 px-4 sm:px-6 border-b border-border bg-background/95 backdrop-blur sticky top-0 z-30">
             <div class="flex items-center gap-2 min-w-0">
-                <button type="button" class="md:hidden desk-btn desk-btn-ghost desk-btn-icon" data-nav-open aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                <button type="button" class="md:hidden desk-btn desk-btn-ghost desk-btn-icon" data-nav-open aria-label="@(Text["Desk.Shell.OpenMenu"])" aria-controls="sidebar" aria-expanded="false">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
-                <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-sm text-muted-foreground min-w-0">
+                <nav aria-label="@(Text["Desk.Shell.Breadcrumb"])" class="flex items-center gap-1.5 text-sm text-muted-foreground min-w-0">
                     @if (!string.IsNullOrEmpty(crumb))
                     {
-                        <span class="hidden sm:inline">@crumb</span>
+                        <span class="hidden sm:inline">@G(crumb)</span>
                         <svg class="hidden sm:inline" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                     }
                     @if (current is not null && current.Label != title)
                     {
-                        <a href="@current.Href" class="hover:text-foreground">@current.Label</a>
+                        <a href="@current.Href" class="hover:text-foreground">@L(current.Label)</a>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                     }
                     <span class="text-foreground font-medium truncate" aria-current="page">@title</span>
                 </nav>
             </div>
             <div class="flex items-center gap-1 sm:gap-2">
-                <button type="button" class="desk-btn desk-btn-ghost desk-btn-icon" data-cmdk-open aria-label="Jump to… (Ctrl K)" title="Jump to… (Ctrl K)">
+                <button type="button" class="desk-btn desk-btn-ghost desk-btn-icon" data-cmdk-open aria-label="@(Text["Desk.Shell.JumpShortcut"])" title="@(Text["Desk.Shell.JumpShortcut"])">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">@Html.Raw(DeskNavigation.IcSearch)</svg>
                 </button>
-                <a href="/" target="_blank" rel="noopener" class="desk-btn desk-btn-ghost desk-btn-icon hidden sm:inline-flex" aria-label="View site (opens in a new tab)" title="View site">
+                <a href="/" target="_blank" rel="noopener" class="desk-btn desk-btn-ghost desk-btn-icon hidden sm:inline-flex" aria-label="@(Text["Desk.Shell.ViewSiteNewTab"])" title="@(Text["Desk.Shell.ViewSite"])">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">@Html.Raw(DeskNavigation.IcExternal)</svg>
                 </a>
                 <details class="desk-menu" data-desk-menu>
-                    <summary class="flex items-center gap-2 rounded-full pl-0.5 pr-2 py-0.5 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Account menu for @shell.UserName" title="Account">
+                    <summary class="flex items-center gap-2 rounded-full pl-0.5 pr-2 py-0.5 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="@(Text.Get("Desk.Shell.AccountMenu", ("name", shell.UserName)))" title="@(Text["Desk.Shell.Account"])">
                         <span class="w-8 h-8 rounded-full overflow-hidden bg-muted border border-border shrink-0">
                             <img src="@shell.AvatarUrl" alt="" class="w-full h-full object-cover" loading="lazy" />
                         </span>
@@ -139,19 +160,19 @@
                     <div class="desk-menu-panel w-56">
                         <div class="px-2 py-1.5">
                             <p class="text-sm font-medium truncate">@shell.UserName</p>
-                            @if (!string.IsNullOrEmpty(shell.RoleLabel)) { <p class="text-xs text-muted-foreground">@shell.RoleLabel</p> }
+                            @if (!string.IsNullOrEmpty(roleLabel)) { <p class="text-xs text-muted-foreground">@roleLabel</p> }
                         </div>
                         <div class="desk-menu-sep"></div>
-                        <a href="/account/profile" class="desk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Profile</a>
-                        <a href="/account/security" class="desk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Two-factor sign-in</a>
-                        <a href="/account/api-keys" class="desk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/></svg>API keys</a>
-                        <a href="/admin/settings#s-general" class="desk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg> Colour scheme: @shell.ColorScheme</a>
-                        <a href="/" target="_blank" rel="noopener" class="desk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">@Html.Raw(DeskNavigation.IcExternal)</svg> View site</a>
+                        <a href="/account/profile" class="desk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> @Text["Desk.Shell.Profile"]</a>
+                        <a href="/account/security" class="desk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> @Text["Desk.Shell.TwoFactor"]</a>
+                        <a href="/account/api-keys" class="desk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/></svg>@Text["Desk.Shell.ApiKeys"]</a>
+                        <a href="/admin/settings#s-general" class="desk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg> @Text.Get("Desk.Shell.ColourScheme", ("scheme", schemeLabel))</a>
+                        <a href="/" target="_blank" rel="noopener" class="desk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">@Html.Raw(DeskNavigation.IcExternal)</svg> @Text["Desk.Shell.ViewSite"]</a>
                         <div class="desk-menu-sep"></div>
                         <form method="post" asp-controller="Account" asp-action="Logout">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="desk-menu-item desk-menu-item-danger">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Log out
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> @Text["Desk.Shell.LogOut"]
                             </button>
                         </form>
                     </div>
@@ -167,7 +188,7 @@
                     <div id="toast-success" role="status" aria-live="polite" class="desk-toast toast-ok p-4 rounded-lg border border-border bg-card text-card-foreground flex items-center gap-2 shadow-pop animate-slide-in-right pointer-events-auto">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tone-ok shrink-0" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                         <span>@TempData["Success"]</span>
-                        <button type="button" aria-label="Dismiss notification" title="Dismiss" data-toast-dismiss class="ml-auto pl-2 text-muted-foreground hover:text-foreground"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                        <button type="button" aria-label="@(Text["Desk.Shell.Dismiss"])" title="@(Text["Desk.Shell.DismissTitle"])" data-toast-dismiss class="ml-auto pl-2 text-muted-foreground hover:text-foreground"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
                     </div>
                 }
                 @if (TempData["Error"] != null)
@@ -175,7 +196,7 @@
                     <div id="toast-error" role="alert" class="desk-toast toast-bad p-4 rounded-lg border border-border bg-card text-card-foreground flex items-center gap-2 shadow-pop animate-slide-in-right pointer-events-auto">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tone-bad shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
                         <span>@TempData["Error"]</span>
-                        <button type="button" aria-label="Dismiss notification" title="Dismiss" data-toast-dismiss class="ml-auto pl-2 text-muted-foreground hover:text-foreground"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                        <button type="button" aria-label="@(Text["Desk.Shell.Dismiss"])" title="@(Text["Desk.Shell.DismissTitle"])" data-toast-dismiss class="ml-auto pl-2 text-muted-foreground hover:text-foreground"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
                     </div>
                 }
                 @if (TempData["Warning"] != null)
@@ -183,7 +204,7 @@
                     <div id="toast-warning" role="alert" class="desk-toast toast-warn p-4 rounded-lg border border-border bg-card text-card-foreground flex items-center gap-2 shadow-pop animate-slide-in-right pointer-events-auto">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tone-warn shrink-0" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                         <span>@TempData["Warning"]</span>
-                        <button type="button" aria-label="Dismiss notification" title="Dismiss" data-toast-dismiss class="ml-auto pl-2 text-muted-foreground hover:text-foreground"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                        <button type="button" aria-label="@(Text["Desk.Shell.Dismiss"])" title="@(Text["Desk.Shell.DismissTitle"])" data-toast-dismiss class="ml-auto pl-2 text-muted-foreground hover:text-foreground"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
                     </div>
                 }
 
@@ -198,7 +219,7 @@
                             <div role="alert" class="toast-model-error desk-toast toast-bad p-4 rounded-lg border border-border bg-card text-card-foreground flex items-center gap-2 shadow-pop animate-slide-in-right pointer-events-auto">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tone-bad shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
                                 <span>@error.ErrorMessage</span>
-                                <button type="button" aria-label="Dismiss notification" title="Dismiss" data-toast-dismiss class="ml-auto pl-2 text-muted-foreground hover:text-foreground"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                                <button type="button" aria-label="@(Text["Desk.Shell.Dismiss"])" title="@(Text["Desk.Shell.DismissTitle"])" data-toast-dismiss class="ml-auto pl-2 text-muted-foreground hover:text-foreground"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
                             </div>
                         }
                     }
@@ -213,12 +234,12 @@
             </script>
 
             @* ── Desk dialog: the styled replacement for the browser's native popups; logic in wwwroot/js/inkwell-dialog.js ── *@
-            <dialog id="inkwell-dialog" class="rounded-xl border border-border bg-card text-card-foreground shadow-pop p-0 w-full max-w-md backdrop:bg-black/50 backdrop:backdrop-blur-[2px]" aria-labelledby="ikd-title" aria-describedby="ikd-body">
+            <dialog id="inkwell-dialog" class="rounded-xl border border-border bg-card text-card-foreground shadow-pop p-0 w-full max-w-md backdrop:bg-black/50 backdrop:backdrop-blur-[2px]" aria-labelledby="ikd-title" aria-describedby="ikd-body" data-title-confirm="@(Text["Desk.Shell.ConfirmTitle"])" data-title-prompt="@(Text["Desk.Shell.PromptTitle"])" data-action-confirm="@(Text["Desk.Shell.Confirm"])" data-action-prompt="@(Text["Desk.Shell.Insert"])" data-cancel="@(Text["Desk.Shell.Cancel"])">
                 <form id="ikd-form" method="dialog" class="p-6">
                     <div class="flex items-start gap-4">
                         <div id="ikd-icon" class="w-9 h-9 rounded-full flex items-center justify-center text-base font-bold shrink-0 pill-info border">?</div>
                         <div class="min-w-0 flex-1">
-                            <h2 id="ikd-title" class="text-base font-semibold leading-snug">Confirm this action?</h2>
+                            <h2 id="ikd-title" class="text-base font-semibold leading-snug">@Text["Desk.Shell.ConfirmTitle"]</h2>
                             <p id="ikd-body" class="text-sm text-muted-foreground mt-1.5 leading-relaxed"></p>
                             <div id="ikd-input-wrap" class="mt-4" hidden>
                                 <label id="ikd-input-label" for="ikd-input" class="desk-label text-xs text-muted-foreground"></label>
@@ -226,33 +247,35 @@
                                 <p id="ikd-input-hint" class="text-xs mt-1 min-h-[1rem]"></p>
                             </div>
                             <div id="ikd-typed-wrap" class="mt-4" hidden>
-                                <label for="ikd-typed" class="desk-label text-xs text-muted-foreground">Type <code id="ikd-typed-word" class="font-mono font-semibold text-foreground"></code> to confirm</label>
+                                <label for="ikd-typed" class="desk-label text-xs text-muted-foreground">@Text["Desk.Shell.TypeWord"] <code id="ikd-typed-word" class="font-mono font-semibold text-foreground"></code> @Text["Desk.Shell.ToConfirm"]</label>
                                 <input id="ikd-typed" type="text" autocomplete="off" spellcheck="false" class="desk-input font-mono" />
                             </div>
                         </div>
                     </div>
                     <div class="mt-6 flex justify-end gap-2">
-                        <button type="button" id="ikd-cancel" class="desk-btn desk-btn-outline">Cancel</button>
-                        <button type="button" id="ikd-ok" class="desk-btn desk-btn-primary">Confirm</button>
+                        <button type="button" id="ikd-cancel" class="desk-btn desk-btn-outline">@Text["Desk.Shell.Cancel"]</button>
+                        <button type="button" id="ikd-ok" class="desk-btn desk-btn-primary">@Text["Desk.Shell.Confirm"]</button>
                     </div>
                 </form>
             </dialog>
             <script src="~/js/inkwell-dialog.js" asp-append-version="true"></script>
 
             @* ── Command palette (Ctrl/Cmd K): navigation, quick actions and a post search, built from DeskNavigation ── *@
-            <dialog id="desk-cmdk" class="rounded-xl border border-border bg-popover text-popover-foreground shadow-pop p-0 w-full max-w-lg backdrop:bg-black/50 backdrop:backdrop-blur-[2px] mt-[10vh]" aria-label="Jump to">
+            <dialog id="desk-cmdk" class="rounded-xl border border-border bg-popover text-popover-foreground shadow-pop p-0 w-full max-w-lg backdrop:bg-black/50 backdrop:backdrop-blur-[2px] mt-[10vh]" aria-label="@(Text["Desk.Shell.JumpDialog"])">
                 <div class="flex items-center gap-2 px-3 border-b border-border">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-muted-foreground shrink-0" aria-hidden="true">@Html.Raw(DeskNavigation.IcSearch)</svg>
-                    <input id="desk-cmdk-input" type="text" autocomplete="off" spellcheck="false" placeholder="Jump to a screen or action…" aria-label="Jump to a screen or action" aria-controls="desk-cmdk-list" aria-autocomplete="list" role="combobox" aria-expanded="true" class="w-full h-12 bg-transparent text-sm focus:outline-none placeholder:text-muted-foreground" />
+                    <input id="desk-cmdk-input" type="text" autocomplete="off" spellcheck="false" placeholder="@(Text["Desk.Shell.JumpPlaceholder"])" aria-label="@(Text["Desk.Shell.JumpLabel"])" aria-controls="desk-cmdk-list" aria-autocomplete="list" role="combobox" aria-expanded="true" class="w-full h-12 bg-transparent text-sm focus:outline-none placeholder:text-muted-foreground" />
                     <span class="desk-kbd" aria-hidden="true">Esc</span>
                 </div>
-                <div id="desk-cmdk-list" role="listbox" class="max-h-[60vh] overflow-y-auto p-2" aria-label="Results"></div>
-                <p id="desk-cmdk-empty" class="px-4 py-6 text-sm text-center text-muted-foreground" hidden>No match. Press Enter to search posts instead.</p>
+                <div id="desk-cmdk-list" role="listbox" class="max-h-[60vh] overflow-y-auto p-2" aria-label="@(Text["Desk.Shell.Results"])"></div>
+                <p id="desk-cmdk-empty" class="px-4 py-6 text-sm text-center text-muted-foreground" hidden>@Text["Desk.Shell.NoMatch"]</p>
             </dialog>
             <script type="application/json" id="desk-cmdk-data">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
-                items = shell.Items.Select(i => new { group = i.Group, label = i.Label, href = i.Href, icon = i.Icon, keywords = i.Keywords ?? "" }),
-                commands = shell.Commands.Select(c => new { group = "Actions", label = c.Label, href = c.Href, icon = c.Icon, keywords = c.Keywords ?? "" }),
-                search = "/admin/posts?search="
+                items = shell.Items.Select(i => new { group = G(i.Group), label = L(i.Label), href = i.Href, icon = i.Icon, keywords = string.Join(' ', new[] { i.Keywords, i.Label, i.Group }.Where(s => !string.IsNullOrWhiteSpace(s))) }),
+                commands = shell.Commands.Select(c => new { group = Text["Desk.Shell.Actions"], label = C(c.Label), href = c.Href, icon = c.Icon, keywords = string.Join(' ', new[] { c.Keywords, c.Label }.Where(s => !string.IsNullOrWhiteSpace(s))) }),
+                search = "/admin/posts?search=",
+                searchGroup = Text["Desk.Shell.SearchGroup"],
+                searchTemplate = Text["Desk.Shell.SearchPosts"]
             }))</script>
 
             @* Busy bar for form posts, htmx requests and uploads; unsaved-changes guard for editors. *@
@@ -261,7 +284,7 @@
 
             @if (shell.MaintenanceOn)
             {
-                <p class="desk-maintenance" role="status">Maintenance mode is on. Visitors see the holding page; you see the site because you are signed in. <a href="/admin/settings#s-general">Switch it off in Settings</a></p>
+                <p class="desk-maintenance" role="status">@Text["Desk.Shell.Maintenance"] <a href="/admin/settings#s-general">@Text["Desk.Shell.MaintenanceOff"]</a></p>
             }
 
             @* ── Page header: every screen gets the same title block; a view adds ViewData["Description"] and an optional PageActions section ── *@

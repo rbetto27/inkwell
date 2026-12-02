@@ -3,7 +3,7 @@
 @inject Blog.Core.Interfaces.ISettingRepository SettingsRepo
 @{
     Layout = null;
-    ViewData["Title"] = "Setup Admin Account";
+    ViewData["Title"] = Text["Auth.Register.Title"];
     // Colour scheme resolves the same way as _AdminLayout (owner's Settings → Colour scheme); fails open to "system".
     var colorScheme = "system";
     try
@@ -19,7 +19,7 @@
     try { firstRun = !await UsersRepo.AnyUsersExistAsync(); } catch { }
 }
 <!DOCTYPE html>
-<html lang="en" data-theme="@colorScheme">
+<html lang="@Text.Language" data-theme="@colorScheme">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -39,8 +39,8 @@
             <div class="w-12 h-12 bg-primary text-primary-foreground rounded mx-auto flex items-center justify-center mb-4" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
             </div>
-            <h1 class="text-2xl font-bold">Register Your Account</h1>
-            <p class="text-muted-foreground text-sm mt-1">Create your admin account to get started.</p>
+            <h1 class="text-2xl font-bold">@Text["Auth.Register.Heading"]</h1>
+            <p class="text-muted-foreground text-sm mt-1">@Text["Auth.Register.Lead"]</p>
         </div>
 
         @if (hasError)
@@ -52,44 +52,44 @@
             @Html.AntiForgeryToken()
 
             <div>
-                <label for="name" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">Full name</label>
-                <input type="text" name="name" id="name" value="@ViewBag.Name" placeholder="Your name" autocomplete="name" aria-describedby="@(hasError ? "form-error" : null)" class="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring" required autofocus />
+                <label for="name" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">@Text["Auth.Register.FullName"]</label>
+                <input type="text" name="name" id="name" value="@ViewBag.Name" placeholder="@(Text["Public.Comments.NamePlaceholder"])" autocomplete="name" aria-describedby="@(hasError ? "form-error" : null)" class="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring" required autofocus />
             </div>
 
             <div>
-                <label for="email" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">Email address</label>
-                <input type="email" name="email" id="email" value="@ViewBag.Email" placeholder="you@example.com" autocomplete="username" aria-describedby="email-error" class="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring" required />
-                <p id="email-error" class="text-xs text-destructive mt-1.5 hidden">Enter a valid email address.</p>
+                <label for="email" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">@Text["Public.Newsletter.Email"]</label>
+                <input type="email" name="email" id="email" value="@ViewBag.Email" placeholder="@(Text["Public.Comments.EmailPlaceholder"])" autocomplete="username" aria-describedby="email-error" class="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring" required />
+                <p id="email-error" class="text-xs text-destructive mt-1.5 hidden">@Text["Auth.Email.Invalid"]</p>
             </div>
 
             <div>
-                <label for="password" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">Password</label>
+                <label for="password" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">@Text["Auth.Password"]</label>
                 <div class="relative">
                     <input type="password" name="password" id="password" autocomplete="new-password" aria-describedby="password-hint" class="w-full px-3 py-2 pr-16 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring" required />
-                    <button type="button" data-toggle-password="password" aria-pressed="false" aria-label="Show password" class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">Show</button>
+                    <button type="button" data-toggle-password="password" aria-pressed="false" aria-label="@(Text["Auth.Password.ShowLabel"])" data-show="@(Text["Auth.Password.Show"])" data-hide="@(Text["Auth.Password.Hide"])" data-show-label="@(Text["Auth.Password.ShowLabel"])" data-hide-label="@(Text["Auth.Password.HideLabel"])" class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">@Text["Auth.Password.Show"]</button>
                 </div>
-                <p id="password-hint" class="text-xs text-muted-foreground mt-1.5 transition-colors">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</p>
+                <p id="password-hint" class="text-xs text-muted-foreground mt-1.5 transition-colors">@Text["Auth.Register.PasswordHint"]</p>
             </div>
 
             <div>
-                <label for="confirmPassword" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">Confirm password</label>
+                <label for="confirmPassword" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">@Text["Auth.Register.Confirm"]</label>
                 <div class="relative">
                     <input type="password" name="confirmPassword" id="confirmPassword" autocomplete="new-password" aria-describedby="confirm-error" class="w-full px-3 py-2 pr-16 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring" required />
-                    <button type="button" data-toggle-password="confirmPassword" aria-pressed="false" aria-label="Show password" class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">Show</button>
+                    <button type="button" data-toggle-password="confirmPassword" aria-pressed="false" aria-label="@(Text["Auth.Password.ShowLabel"])" data-show="@(Text["Auth.Password.Show"])" data-hide="@(Text["Auth.Password.Hide"])" data-show-label="@(Text["Auth.Password.ShowLabel"])" data-hide-label="@(Text["Auth.Password.HideLabel"])" class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">@Text["Auth.Password.Show"]</button>
                 </div>
-                <p id="confirm-error" class="text-xs text-destructive mt-1.5 hidden">Passwords don't match.</p>
+                <p id="confirm-error" class="text-xs text-destructive mt-1.5 hidden">@Text["Auth.Register.MismatchClient"]</p>
             </div>
 
             <button type="submit" id="submit-btn" class="w-full py-2.5 bg-primary text-primary-foreground font-semibold rounded hover:opacity-90 transition-opacity shadow-sm mt-6">
-                Create account
+                @Text["Auth.Register.Submit"]
             </button>
             <div class="text-center text-sm mt-5 text-muted-foreground">
-                Already have an account? <a href="/account/login" class="text-foreground hover:underline font-medium">Sign in</a>
+                @Text["Auth.Register.HaveAccount"] <a href="/account/login" class="text-foreground hover:underline font-medium">@Text["Auth.SignIn"]</a>
             </div>
             @if (firstRun)
             {
                 <div class="text-center text-sm mt-2 text-muted-foreground">
-                    Moving an existing site? <a href="/setup/restore" class="text-foreground underline underline-offset-2 font-medium">Restore from a backup</a>
+                    @Text["Auth.Register.Moving"] <a href="/setup/restore" class="text-foreground underline underline-offset-2 font-medium">@Text["Auth.Register.Restore"]</a>
                 </div>
             }
         </form>
@@ -102,8 +102,8 @@
                     var show = input.type === 'password';
                     input.type = show ? 'text' : 'password';
                     btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-                    btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-                    btn.textContent = show ? 'Hide' : 'Show';
+                    btn.setAttribute('aria-label', show ? (btn.getAttribute('data-hide-label') || 'Hide password') : (btn.getAttribute('data-show-label') || 'Show password'));
+                    btn.textContent = show ? (btn.getAttribute('data-hide') || 'Hide') : (btn.getAttribute('data-show') || 'Show');
                 });
             });
 

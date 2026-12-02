@@ -7,7 +7,7 @@
 *@
 @{
     Layout = "_PublicLayout";
-    ViewData["Title"] = Model.Success ? "Check your inbox" : "Subscribe";
+    ViewData["Title"] = Model.Success ? Text["Public.Newsletter.CheckInbox"] : Text["Public.Newsletter.Subscribe"];
     ViewData["Robots"] = "noindex, follow";
     var reCaptchaSiteKey = _rcfg["ReCaptcha:SiteKey"];
     var hasError = !Model.Success && Model.Message != null;
@@ -22,19 +22,19 @@
                     <i class="bi bi-check-lg text-2xl" style="color: var(--primary);" aria-hidden="true"></i>
                 </div>
                 <p class="text-lg mb-6" style="color: var(--foreground);" role="status">@Model.Message</p>
-                <a href="/" class="px-6 py-2.5 rounded-md text-sm font-medium hover:opacity-90 transition-opacity" style="background: var(--primary); color: var(--primary-foreground);">Back to Blog</a>
+                <a href="/" class="px-6 py-2.5 rounded-md text-sm font-medium hover:opacity-90 transition-opacity" style="background: var(--primary); color: var(--primary-foreground);">@Text["Public.Newsletter.BackToBlog"]</a>
             </div>
         }
         else
         {
-            <h1 class="text-2xl font-bold mb-2" style="color: var(--foreground);">Subscribe</h1>
+            <h1 class="text-2xl font-bold mb-2" style="color: var(--foreground);">@Text["Public.Newsletter.Subscribe"]</h1>
             <p class="text-sm mb-6" style="color: var(--muted-foreground);">
-                @(hasError ? "Correct the address below and subscribe again." : "Press Subscribe to finish signing up. We'll send a confirmation email.")
+                @(hasError ? Text["Public.Newsletter.CorrectAddress"] : Text["Public.Newsletter.FinishSignup"])
             </p>
             <form method="post" action="/newsletter/subscribe" class="flex flex-col gap-4" novalidate>
                 @Html.AntiForgeryToken()
                 <div class="flex flex-col gap-1">
-                    <label for="nl-email" class="text-sm font-medium" style="color: var(--foreground);">Email address</label>
+                    <label for="nl-email" class="text-sm font-medium" style="color: var(--foreground);">@Text["Public.Newsletter.Email"]</label>
                     <input id="nl-email" type="email" name="email" value="@Model.Email" required autocomplete="email"
                            aria-invalid="@(hasError ? "true" : null)" aria-describedby="@(hasError ? "nl-email-error" : null)"
                            class="px-4 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-1"
@@ -45,7 +45,7 @@
                     }
                 </div>
                 <div class="flex flex-col gap-1">
-                    <label for="nl-name" class="text-sm font-medium" style="color: var(--foreground);">Your name (optional)</label>
+                    <label for="nl-name" class="text-sm font-medium" style="color: var(--foreground);">@Text["Public.Newsletter.NameOptional"]</label>
                     <input id="nl-name" type="text" name="name" value="@Model.Name" autocomplete="name"
                            class="px-4 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-1"
                            style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
@@ -55,7 +55,7 @@
                     <div class="g-recaptcha" data-sitekey="@reCaptchaSiteKey"></div>
                 }
                 <button type="submit" class="px-5 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity"
-                        style="background: var(--primary); color: var(--primary-foreground);">Subscribe</button>
+                        style="background: var(--primary); color: var(--primary-foreground);">@Text["Public.Newsletter.Subscribe"]</button>
             </form>
         }
     </div>

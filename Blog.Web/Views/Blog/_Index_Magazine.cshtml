@@ -49,8 +49,8 @@
             </ul>
         </nav>
         <div style="display:flex;align-items:center;gap:14px;" class="ui-region">
-            <a href="/search" class="ink-btn ink-btn-ghost" style="font-size:12px;padding:7px 14px;">Search</a>
-            <a href="/newsletter" class="ink-btn" style="font-size:12px;padding:7px 14px;">Subscribe</a>
+            <a href="/search" class="ink-btn ink-btn-ghost" style="font-size:12px;padding:7px 14px;">@Text["Public.Search.Submit"]</a>
+            <a href="/newsletter" class="ink-btn" style="font-size:12px;padding:7px 14px;">@Text["Public.Listing.Subscribe"]</a>
         </div>
     </div>
 </header>
@@ -59,7 +59,7 @@
 {
     @* Search mode — simple list *@
     <section style="max-width:var(--container);margin:0 auto;padding:var(--sp-16) var(--gutter);">
-        <div class="eyebrow" style="margin-bottom:var(--sp-4);">Search results</div>
+        <div class="eyebrow" style="margin-bottom:var(--sp-4);">@Text["Public.Listing.SearchResults"]</div>
         <h2 style="font-family:var(--serif);font-size:clamp(28px,4vw,44px);font-weight:500;color:var(--fg);margin:0 0 var(--sp-10);letter-spacing:-0.02em;">"@searchTerm"</h2>
         @if (!Model.Items.Any())
         {
@@ -78,7 +78,7 @@
                         <h2 style="font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.18;letter-spacing:-0.015em;color:var(--fg);margin:0 0 8px;">
                             <a href="/@post.Slug" style="color:inherit;text-decoration:none;">@post.Title</a>
                         </h2>
-                        <div class="byline">by <em>@(string.IsNullOrEmpty(post.AuthorName) ? "The editors" : post.AuthorName)</em> · @Dates.Long(post.PublishedAt)</div>
+                        <div class="byline">@Text["Public.Post.By"] <em>@(string.IsNullOrEmpty(post.AuthorName) ? Text["Public.Post.Editors"] : post.AuthorName)</em> · @Dates.Long(post.PublishedAt)</div>
                     </article>
                 }
             </div>
@@ -169,12 +169,12 @@ else
                     <p class="lede" style="margin:0 0 22px;font-size:18px;">@heroExcerpt</p>
                 }
                 <div class="byline">
-                    by <em>@(string.IsNullOrEmpty(heroPost.AuthorName) ? "The editors" : heroPost.AuthorName)</em>
+                    @Text["Public.Post.By"] <em>@(string.IsNullOrEmpty(heroPost.AuthorName) ? Text["Public.Post.Editors"] : heroPost.AuthorName)</em>
                     · @Dates.Long(heroPost.PublishedAt)
                     @{
                         var heroMinutes = Math.Max(1, (heroPost.Plaintext?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length ?? 0) / 238);
                     }
-                    · @heroMinutes min read
+                    · @Text.Get("Public.Post.ReadingTime", ("count", heroMinutes.ToString(CultureInfo.InvariantCulture)))
                 </div>
             </div>
         </section>
@@ -203,7 +203,7 @@ else
                     <p style="font-family:var(--serif);font-style:italic;font-size:16px;line-height:1.5;color:var(--fg-body);margin:0 0 14px;">@secExcerpt</p>
                 }
                 <div class="byline">
-                    by <em>@(string.IsNullOrEmpty(secondaryPost.AuthorName) ? "The editors" : secondaryPost.AuthorName)</em>
+                    @Text["Public.Post.By"] <em>@(string.IsNullOrEmpty(secondaryPost.AuthorName) ? Text["Public.Post.Editors"] : secondaryPost.AuthorName)</em>
                     · @Dates.Long(secondaryPost.PublishedAt)
                 </div>
             </aside>
@@ -237,7 +237,7 @@ else
                             <a href="/@post.Slug">@post.Title</a>
                         </h4>
                         <div class="byline">
-                            by <em>@(string.IsNullOrEmpty(post.AuthorName) ? "The editors" : post.AuthorName)</em>
+                            @Text["Public.Post.By"] <em>@(string.IsNullOrEmpty(post.AuthorName) ? Text["Public.Post.Editors"] : post.AuthorName)</em>
                             · @Dates.MonthDay(post.PublishedAt)
                         </div>
                     </article>
@@ -266,7 +266,7 @@ else
                         }
                         <h4 class="ink-card-title"><a href="/@post.Slug">@post.Title</a></h4>
                         <div class="byline">
-                            by <em>@(string.IsNullOrEmpty(post.AuthorName) ? "The editors" : post.AuthorName)</em>
+                            @Text["Public.Post.By"] <em>@(string.IsNullOrEmpty(post.AuthorName) ? Text["Public.Post.Editors"] : post.AuthorName)</em>
                             · @Dates.MonthDay(post.PublishedAt)
                         </div>
                     </article>
@@ -295,8 +295,8 @@ else
                                 <a href="/@post.Slug" style="color:inherit;text-decoration:none;">@post.Title</a>
                             </h3>
                             <div class="byline">
-                                by <em>@(string.IsNullOrEmpty(post.AuthorName) ? "The editors" : post.AuthorName)</em>
-                                · @Dates.Long(post.PublishedAt) · @minRead min read
+                                @Text["Public.Post.By"] <em>@(string.IsNullOrEmpty(post.AuthorName) ? Text["Public.Post.Editors"] : post.AuthorName)</em>
+                                · @Dates.Long(post.PublishedAt) · @Text.Get("Public.Post.ReadingTime", ("count", minRead.ToString(CultureInfo.InvariantCulture)))
                             </div>
                         </div>
                         @if (!string.IsNullOrEmpty(post.FeatureImage))
@@ -324,12 +324,12 @@ else
         <div class="ink-pagination">
             @if (Model.Page > 1)
             {
-                <a href="?page=@(Model.Page - 1)@baseQuery">← Newer</a>
+                <a href="?page=@(Model.Page - 1)@baseQuery">@Text["Public.Listing.Newer"]</a>
             }
             <span>@Model.Page of @Model.TotalPages</span>
             @if (Model.Page < Model.TotalPages)
             {
-                <a href="?page=@(Model.Page + 1)@baseQuery">Older →</a>
+                <a href="?page=@(Model.Page + 1)@baseQuery">@Text["Public.Listing.Older"]</a>
             }
         </div>
     }
@@ -371,7 +371,7 @@ else
             </ul>
         </div>
         <div class="ink-footer-col">
-            <div class="ink-footer-col-title">Subscribe</div>
+            <div class="ink-footer-col-title">@Text["Public.Listing.Subscribe"]</div>
             <ul>
                 <li><a href="/newsletter">The Inkwell Letter</a></li>
                 <li><a href="/feed">RSS feed</a></li>

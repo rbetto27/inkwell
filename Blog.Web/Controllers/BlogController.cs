@@ -28,6 +28,7 @@ public class BlogController : Controller
     private readonly ILogger<BlogController> _log;
     private readonly Blog.Web.Services.PreviewLinkService _previewLinks;
     private readonly Microsoft.AspNetCore.Antiforgery.IAntiforgery _antiforgery;
+    private readonly SiteText _text;
 
     public BlogController(IPostRepository posts, IPageRepository pages, ICategoryRepository categories,
         ITagRepository tags, ISeriesRepository series, ICommentRepository comments, ISettingRepository settings,
@@ -38,8 +39,10 @@ public class BlogController : Controller
         ILogger<BlogController> log,
         Blog.Web.Services.PreviewLinkService previewLinks,
         Blog.Web.Services.Webhooks.WebhookPublisher webhooks,
-        Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery)
+        Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery,
+        SiteText text)
     {
+        _text = text;
         _antiforgery = antiforgery;
         _webhooks = webhooks;
         _previewLinks = previewLinks;
@@ -59,6 +62,10 @@ public class BlogController : Controller
         _redirects = redirects;
         _recaptcha = recaptcha;
     }
+
+    /// <summary>The sentence a reader sees after a comment is stored. English matches <see cref="Blog.Core.Services.CommentHolding"/>.</summary>
+    private string CommentOutcome(Blog.Core.Domain.CommentStatus status) =>
+        status == Blog.Core.Domain.CommentStatus.Approved ? _text["Public.Comments.Posted"] : _text["Public.Comments.Held"];
 
     /// <summary>Gets the owner user ID for data scoping — uses tenant context if resolved, else falls back to primary site owner (first admin).</summary>
     private async Task<Guid> GetOwnerUserIdAsync(IUserRepository userRepo)
@@ -700,8 +707,8 @@ public class BlogController : Controller
         // The anti-forgery check every form post gets, done here rather than by attribute so a page served from a cache
         // (whose form had no token yet) loses nothing: the reader is shown the respond page with the draft.
         if (!await _antiforgery.IsRequestValidAsync(HttpContext))
-            return await Answer(json ? "This comment form has expired. Press the button again to send it."
-                                     : "Your comment has not been sent yet. Check it below and press the button to send it.",
+            return await Answer(json ? _text["Public.Comments.FormExpired"]
+                                     : _text["Public.Comments.FormNotSent"],
                 false, json ? 400 : 200, expired: true, backdate: true);
 
         var missing = new List<string>();
@@ -711,12 +718,12 @@ public class BlogController : Controller
         // The respond page's new token is backdated: the reader has already written the comment, so fixing a field and
         // pressing Post within the minimum writing time must not read as a bot (the same reason as the anti-forgery case).
         if (missing.Count > 0)
-            return json ? await Answer("Name, email and comment are all needed.", false, 400)
-                        : await RespondView(post, parentId, "Name, email and comment are all needed.", false, authorName, authorEmail, content, backdate: true, 400, missing);
+            return json ? await Answer(_text["Public.Comments.AllNeeded"], false, 400)
+                        : await RespondView(post, parentId, _text["Public.Comments.AllNeeded"], false, authorName, authorEmail, content, backdate: true, 400, missing);
 
         var captchaToken = Request.Form["g-recaptcha-response"].ToString();
         if (!await _recaptcha.ValidateAsync(captchaToken))
-            return await Answer("The reCAPTCHA check did not pass. Please try again.", false, 400, backdate: true);
+            return await Answer(_text["Public.Comments.Captcha"], false, 400, backdate: true);
 
         var ownerId = await GetOwnerUserIdAsync(_users);
         var moderation = (await _settings.GetSettingsAsync(ownerId)).CommentsModeration;
@@ -748,7 +755,7 @@ public class BlogController : Controller
             {
                 case Blog.Core.Services.CommentSpamAction.AskToRetry:
                     _log.LogInformation("Comment on {Slug} needs a fresh form: {Reason}", slug, verdict.Reason);
-                    return await Answer("This comment form has expired. Press the button again to send it.", false, 400, expired: true, backdate: true);
+                    return await Answer(_text["Public.Comments.FormExpired"], false, 400, expired: true, backdate: true);
 
                 case Blog.Core.Services.CommentSpamAction.RejectSilently:
                     // Nothing is stored. The reply is the one a genuine comment with this text would get on this
@@ -756,7 +763,7 @@ public class BlogController : Controller
                     _log.LogInformation("Comment on {Slug} discarded as spam: {Reason}", slug, verdict.Reason);
                     await _firewall.RegisterCommentSpamAsync(HttpContext, verdict.Reason);
                     var pretend = Blog.Core.Services.CommentHolding.InitialStatus(moderation, content, parentHidden: false);
-                    return await Answer(Blog.Core.Services.CommentHolding.Message(pretend), true,
+                    return await Answer(CommentOutcome(pretend), true,
                         posted: pretend == Blog.Core.Domain.CommentStatus.Approved);
             }
         }
@@ -788,7 +795,7 @@ public class BlogController : Controller
         await _comments.CreateAsync(comment);
         await _webhooks.CommentCreatedAsync(HttpContext, comment, post);
         await HttpContext.RequestServices.GetRequiredService<Blog.Web.Services.CommentNotifier>().NotifyAsync(HttpContext, ownerId, comment, post);
-        return await Answer(Blog.Core.Services.CommentHolding.Message(initial), true,
+        return await Answer(CommentOutcome(initial), true,
             posted: initial == Blog.Core.Domain.CommentStatus.Approved);
     }
 

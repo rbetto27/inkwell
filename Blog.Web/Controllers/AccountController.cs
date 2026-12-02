@@ -27,13 +27,14 @@ public class AccountController : Controller
     private readonly IConfiguration _config;
     private readonly IWebHostEnvironment _env;
     private readonly ILogger<AccountController> _log;
+    private readonly SiteText _text;
 
     public AccountController(Blog.Core.Interfaces.IUserRepository users, Blog.Core.Interfaces.IRoleRepository roles,
         AuditService audit, Blog.Web.Services.Security.IpFirewallService firewall,
         Blog.Core.Interfaces.IPasswordResetRepository resets, Blog.Core.Interfaces.IEmailService email,
         Blog.Core.Interfaces.ISettingRepository settings, Blog.Core.Services.AuthService auth,
         Blog.Core.Interfaces.ITenantContext tenant, IConfiguration config, IWebHostEnvironment env,
-        ILogger<AccountController> log)
+        ILogger<AccountController> log, SiteText text)
     {
         _users = users;
         _roles = roles;
@@ -47,6 +48,7 @@ public class AccountController : Controller
         _config = config;
         _env = env;
         _log = log;
+        _text = text;
     }
 
     /// <summary>
@@ -87,13 +89,13 @@ public class AccountController : Controller
         ViewBag.Email = email;
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            ViewBag.Error = "Email and password are required.";
+            ViewBag.Error = _text["Auth.Login.Required"];
             return View();
         }
 
         if (!IsValidEmail(email))
         {
-            ViewBag.Error = "Enter a valid email address.";
+            ViewBag.Error = _text["Auth.Email.Invalid"];
             return View();
         }
 
@@ -104,7 +106,7 @@ public class AccountController : Controller
         if (!exempt && throttle.LockedFor(email, DateTime.UtcNow) is { } wait)
         {
             await _audit.LogAsync(AuditActions.AuthLoginFailed, "Auth", null, email, newValues: "Refused: too many wrong passwords");
-            ViewBag.Error = $"Too many wrong passwords for this account. Try again in {SignInThrottle.MinutesToWait(wait)} minutes, or use \"Forgot your password?\" below.";
+            ViewBag.Error = _text.Get("Auth.Login.Throttled", ("minutes", SignInThrottle.MinutesToWait(wait).ToString(System.Globalization.CultureInfo.InvariantCulture)));
             return View();
         }
 
@@ -116,7 +118,7 @@ public class AccountController : Controller
             // A rejected sign-in returns 200, so the firewall cannot see it from the status code —
             // report it explicitly so credential-stuffing runs block themselves.
             await _firewall.RegisterFailedLoginAsync(HttpContext);
-            ViewBag.Error = "That email and password don't match.";
+            ViewBag.Error = _text["Auth.Login.Mismatch"];
             return View();
         }
 
@@ -126,7 +128,7 @@ public class AccountController : Controller
         {
             await _audit.LogAsync(AuditActions.AuthLoginFailed, "Auth", user.Id.ToString(), email);
             await _firewall.RegisterFailedLoginAsync(HttpContext);
-            ViewBag.Error = "This account is disabled. Ask an administrator to re-enable it.";
+            ViewBag.Error = _text["Auth.Login.Disabled"];
             return View();
         }
 
@@ -183,25 +185,25 @@ public class AccountController : Controller
 
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(name))
         {
-            ViewBag.Error = "All fields are required.";
+            ViewBag.Error = _text["Auth.Register.Required"];
             return View();
         }
 
         if (!IsValidEmail(email))
         {
-            ViewBag.Error = "Enter a valid email address.";
+            ViewBag.Error = _text["Auth.Email.Invalid"];
             return View();
         }
 
         if (password != confirmPassword)
         {
-            ViewBag.Error = "Passwords do not match.";
+            ViewBag.Error = _text["Auth.Register.Mismatch"];
             return View();
         }
 
         if (!IsStrongPassword(password))
         {
-            ViewBag.Error = "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, and one number.";
+            ViewBag.Error = _text["Auth.Register.Weak"];
             return View();
         }
 
@@ -211,7 +213,7 @@ public class AccountController : Controller
         var existing = await _users.GetByEmailAsync(email);
         if (existing != null)
         {
-            ViewBag.Error = "An account with that email address already exists. Try logging in instead.";
+            ViewBag.Error = _text["Auth.Register.EmailTaken"];
             return View();
         }
         // ────────────────────────────────────────────────────────────────────
@@ -256,21 +258,21 @@ public class AccountController : Controller
         {
             // Determine which field caused the conflict for a targeted message
             var msg = ex.Message.Contains("username", StringComparison.OrdinalIgnoreCase)
-                ? "That username is already taken. Please choose a different one."
-                : "An account with that email address already exists. Try logging in instead.";
+                ? _text["Auth.Register.UsernameTaken"]
+                : _text["Auth.Register.EmailTaken"];
 
             ViewBag.Error = msg;
             return View();
         }
         catch (Exception)
         {
-            ViewBag.Error = "Something went wrong while creating your account. Please try again.";
+            ViewBag.Error = _text["Auth.Register.Failed"];
             return View();
         }
 
         await SignInUser(newUser);
 
-        TempData["Success"] = "Welcome to Inkwell.";
+        TempData["Success"] = _text["Auth.Register.Welcome"];
         return RedirectToAction("Index", "Dashboard");
     }
 
@@ -345,12 +347,12 @@ public class AccountController : Controller
                         if (string.IsNullOrWhiteSpace(siteName))
                             siteName = Uri.TryCreate(linkBase, UriKind.Absolute, out var origin) ? origin.Host : Request.Host.Value;
                         Func<string?, string?> enc = s => System.Net.WebUtility.HtmlEncode(s);
-                        var body =
-                            $"<p>Someone asked to reset the password for <b>{enc(email)}</b> on {enc(siteName)}.</p>" +
-                            $"<p><a href=\"{enc(link)}\">Choose a new password</a></p>" +
-                            $"<p style='color:#666;font-size:12px'>The link works once and expires in {Blog.Core.Services.PasswordResetTokens.Lifetime.TotalMinutes:0} minutes. " +
-                            "If you did not ask for this, ignore this email — your password has not changed.</p>";
-                        await _email.SendAsync(email, user.DisplayName ?? email, $"Reset your {siteName} password", body);
+                        var minutes = Blog.Core.Services.PasswordResetTokens.Lifetime.TotalMinutes.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+                        var asked = _text.Get("Email.Reset.Asked", ("email", enc(email)), ("site", enc(siteName)));
+                        var choose = System.Net.WebUtility.HtmlEncode(_text["Email.Reset.Choose"]);
+                        var fine = _text.Get("Email.Reset.FinePrint", ("minutes", minutes));
+                        var body = $"<p>{asked}</p><p><a href=\"{enc(link)}\">{choose}</a></p><p style='color:#666;font-size:12px'>{fine}</p>";
+                        await _email.SendAsync(email, user.DisplayName ?? email, _text.Get("Email.Reset.Subject", ("site", siteName)), body);
 
                         // Audited only for a real account — logging unknown addresses would leak them into the trail.
                         await _audit.LogAsync(AuditActions.AuthPasswordResetRequested, "Auth", user.Id.ToString(), email);
@@ -405,7 +407,11 @@ public class AccountController : Controller
         var error = Blog.Core.Services.PasswordResetTokens.ValidateNewPassword(password, confirmPassword);
         if (error != null)
         {
-            ViewBag.Error = error;
+            // The policy method stays the English source the token tests lock. The page shows the same rule in the site language.
+            var count = Blog.Core.Services.PasswordResetTokens.MinPasswordLength.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            ViewBag.Error = error == "Passwords do not match."
+                ? _text["Auth.Reset.Mismatch"]
+                : _text.Get("Auth.Reset.TooShort", ("count", count));
             ViewBag.Token = token;
             return View();
         }
@@ -430,9 +436,12 @@ public class AccountController : Controller
         await _resets.InvalidateForUserAsync(user.Id);
         await _audit.LogAsync(AuditActions.AuthPasswordReset, "Auth", user.Id.ToString(), user.Email);
 
-        TempData["Success"] = keysRevoked > 0
-            ? $"Your password has been changed and your {keysRevoked} API key{(keysRevoked == 1 ? " was" : "s were")} revoked. Sign in with the new password and create new keys under Profile, API keys."
-            : "Your password has been changed. Sign in with the new one.";
+        var revoked = keysRevoked.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        TempData["Success"] = keysRevoked > 1
+            ? _text.Get("Auth.Reset.ChangedKeysMany", ("count", revoked))
+            : keysRevoked == 1
+                ? _text.Get("Auth.Reset.ChangedKeysOne", ("count", revoked))
+                : _text["Auth.Reset.Changed"];
         return RedirectToAction("Login");
     }
 

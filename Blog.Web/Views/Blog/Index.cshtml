@@ -8,7 +8,7 @@
     var searchQuery = ViewBag.SearchTerm as string;
     if (ViewData["Title"] == null)
         ViewData["Title"] = !string.IsNullOrWhiteSpace(searchQuery)
-            ? $"Search: {searchQuery} – {(string)ViewBag.SiteName}"
+            ? Text.Get("Public.Listing.SearchTitle", ("query", searchQuery), ("site", (string)ViewBag.SiteName))
             : (string)ViewBag.SiteName + " – " + (string)ViewBag.Tagline;
     if (ViewData["Description"] == null)
     {
@@ -24,8 +24,8 @@
             var catNames = (ViewBag.Categories as IEnumerable<Blog.Core.Domain.Category>)?
                 .Select(c => c.Name).Take(3).ToList() ?? new List<string>();
             var homeDesc = catNames.Any()
-                ? $"{tagline}. Compare {string.Join(", ", catNames)} and more — hands-on reviews, side-by-side comparisons, and practical buyer's guides."
-                : $"{tagline}. Hands-on reviews, in-depth comparisons, and practical buyer's guides.";
+                ? Text.Get("Public.Listing.HomeDescriptionWithCategories", ("tagline", tagline), ("categories", string.Join(", ", catNames)))
+                : Text.Get("Public.Listing.HomeDescription", ("tagline", tagline));
             ViewData["Description"] = Blog.Core.Services.TextHelper.SmartTruncate(homeDesc, 158);
         }
         else
@@ -85,7 +85,7 @@
 {
     // Site name, then the tagline on the first page of the home listing (the same words as the <title>).
     var homeHeadingTagline = isHomeListing && Model.Page <= 1 ? ((string?)ViewBag.Tagline ?? "").Trim() : "";
-    <h1 class="ink-visually-hidden">@((string)ViewBag.SiteName)@(homeHeadingTagline.Length > 0 ? ": " + homeHeadingTagline : "")@(Model.Page > 1 ? $", page {Model.Page}" : "")</h1>
+    <h1 class="ink-visually-hidden">@((string)ViewBag.SiteName)@(homeHeadingTagline.Length > 0 ? ": " + homeHeadingTagline : "")@(Model.Page > 1 ? Text.Get("Public.Listing.PageSuffix", ("page", Model.Page.ToString(CultureInfo.InvariantCulture))) : "")</h1>
 }
 @if (hasArchiveHeading)
 {
@@ -97,19 +97,19 @@
             @* Encoded and link-checked by ArchiveIntro.ToHtml; no author markup reaches this point. *@
             <div class="ink-archive-head__intro">@Html.Raw(archiveIntro)</div>
         }
-        <p>@(Model.TotalItems == 0 ? "Nothing published here yet." : Model.TotalItems == 1 ? "1 article" : $"{Model.TotalItems} articles")@(Model.TotalPages > 1 ? $", page {Model.Page} of {Model.TotalPages}" : "")</p>
+        <p>@(Model.TotalItems == 0 ? Text["Public.Listing.NothingPublishedHere"] : Model.TotalItems == 1 ? Text["Public.Listing.OneArticle"] : Text.Get("Public.Listing.Articles", ("count", Model.TotalItems.ToString(CultureInfo.InvariantCulture))))@(Model.TotalPages > 1 ? Text.Get("Public.Listing.PageOfSuffix", ("page", Model.Page.ToString(CultureInfo.InvariantCulture)), ("pages", Model.TotalPages.ToString(CultureInfo.InvariantCulture))) : "")</p>
     </header>
 }
 
 @if (!string.IsNullOrWhiteSpace(searchQuery))
 {
     <section class="ink-search-head" aria-labelledby="search-results-heading">
-        <h1 id="search-results-heading">@(Model.TotalItems == 0 ? "No results" : Model.TotalItems == 1 ? "1 result" : $"{Model.TotalItems} results") for “@searchQuery”</h1>
-        <p>@(Model.TotalItems == 0 ? "Try a shorter or more general word, or browse by category below." : Model.TotalPages > 1 ? $"Page {Model.Page} of {Model.TotalPages}." : "Sorted by relevance to the title, then by date.")</p>
+        <h1 id="search-results-heading">@(Model.TotalItems == 0 ? Text["Public.Listing.NoResults"] : Model.TotalItems == 1 ? Text["Public.Listing.OneResult"] : Text.Get("Public.Listing.Results", ("count", Model.TotalItems.ToString(CultureInfo.InvariantCulture)))) @Text["Public.Listing.ForQuery"] “@searchQuery”</h1>
+        <p>@(Model.TotalItems == 0 ? Text["Public.Listing.NoResultsHint"] : Model.TotalPages > 1 ? Text.Get("Public.Listing.PageOfSentence", ("page", Model.Page.ToString(CultureInfo.InvariantCulture)), ("pages", Model.TotalPages.ToString(CultureInfo.InvariantCulture))) : Text["Public.Listing.Sorted"])</p>
         <form method="get" action="/search" role="search">
-            <input type="search" name="q" value="@searchQuery" aria-label="Search articles" required minlength="2" />
-            <button type="submit">Search</button>
-            <a href="/">Clear</a>
+            <input type="search" name="q" value="@searchQuery" aria-label="@(Text["Public.Search.Label"])" required minlength="2" />
+            <button type="submit">@Text["Public.Search.Submit"]</button>
+            <a href="/">@Text["Public.Listing.ClearSearch"]</a>
         </form>
     </section>
 }
@@ -123,7 +123,7 @@
     string? categoryBreadcrumb = null;
     if (categoryPath is { Count: > 0 })
     {
-        var crumbs = new List<object> { new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = "Home", ["item"] = collBase + "/" } };
+        var crumbs = new List<object> { new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = Text["Public.Nav.Home"], ["item"] = collBase + "/" } };
         for (var i = 0; i < categoryPath.Count; i++)
             crumbs.Add(new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = i + 2, ["name"] = categoryPath[i].Name, ["item"] = collBase + "/category/" + categoryPath[i].Slug });
         categoryBreadcrumb = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["@context"] = "https://schema.org", ["@type"] = "BreadcrumbList", ["itemListElement"] = crumbs }, collOpts);
@@ -135,7 +135,7 @@
 }
 @if ((categoryPath?.Count ?? 0) > 1 || (subcategories?.Count ?? 0) > 0)
 {
-    <nav class="ink-category-trail" aria-label="Category">
+    <nav class="ink-category-trail" aria-label="@(Text["Public.Listing.Category"])">
         @if (categoryPath is { Count: > 1 })
         {
             <ol>
@@ -148,7 +148,7 @@
         }
         @if (subcategories is { Count: > 0 })
         {
-            <ul aria-label="Subcategories">
+            <ul aria-label="@(Text["Public.Listing.Subcategories"])">
                 @foreach (var sub in subcategories)
                 {
                     <li><a href="/category/@sub.Slug">@sub.Name</a></li>

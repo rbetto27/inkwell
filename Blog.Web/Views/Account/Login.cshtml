@@ -3,7 +3,7 @@
 @inject Blog.Core.Interfaces.ISettingRepository SettingsRepo
 @{
     Layout = null;
-    ViewData["Title"] = "Sign in – Admin";
+    ViewData["Title"] = Text["Auth.Login.Title"];
     // Colour scheme resolves the same way as _AdminLayout (owner's Settings → Colour scheme); fails open to "system".
     var colorScheme = "system";
     try
@@ -18,7 +18,7 @@
     var hasError = ViewBag.Error != null;
 }
 <!DOCTYPE html>
-<html lang="en" data-theme="@colorScheme">
+<html lang="@Text.Language" data-theme="@colorScheme">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -38,8 +38,8 @@
             <div class="w-12 h-12 bg-primary text-primary-foreground rounded mx-auto flex items-center justify-center mb-4" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
             </div>
-            <h1 class="text-2xl font-bold">Welcome Back</h1>
-            <p class="text-muted-foreground text-sm mt-1">Sign in to your dashboard</p>
+            <h1 class="text-2xl font-bold">@Text["Auth.Login.Heading"]</h1>
+            <p class="text-muted-foreground text-sm mt-1">@Text["Auth.Login.Lead"]</p>
         </div>
 
         @if (hasError)
@@ -57,28 +57,28 @@
             <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
 
             <div>
-                <label for="email" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">Email</label>
-                <input type="email" name="email" id="email" value="@ViewBag.Email" placeholder="you@example.com" autocomplete="username" aria-describedby="@(hasError ? "form-error" : null)" class="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring" required autofocus />
+                <label for="email" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">@Text["Auth.Email"]</label>
+                <input type="email" name="email" id="email" value="@ViewBag.Email" placeholder="@(Text["Public.Comments.EmailPlaceholder"])" autocomplete="username" aria-describedby="@(hasError ? "form-error" : null)" class="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring" required autofocus />
             </div>
 
             <div>
-                <label for="password" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">Password</label>
+                <label for="password" class="block text-sm font-medium mb-1.5 uppercase tracking-wide text-muted-foreground text-xs">@Text["Auth.Password"]</label>
                 <div class="relative">
                     <input type="password" name="password" id="password" autocomplete="current-password" class="w-full px-3 py-2 pr-16 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring" required />
-                    <button type="button" data-toggle-password="password" aria-pressed="false" aria-label="Show password" class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">Show</button>
+                    <button type="button" data-toggle-password="password" aria-pressed="false" aria-label="@(Text["Auth.Password.ShowLabel"])" data-show="@(Text["Auth.Password.Show"])" data-hide="@(Text["Auth.Password.Hide"])" data-show-label="@(Text["Auth.Password.ShowLabel"])" data-hide-label="@(Text["Auth.Password.HideLabel"])" class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">@Text["Auth.Password.Show"]</button>
                 </div>
             </div>
 
             <button type="submit" class="w-full py-2.5 bg-primary text-primary-foreground font-semibold rounded hover:opacity-90 transition-opacity shadow-sm">
-                Sign in
+                @Text["Auth.SignIn"]
             </button>
             <div class="text-center text-sm mt-5 text-muted-foreground">
-                <a href="/account/forgot-password" class="text-foreground hover:underline font-medium">Forgot your password?</a>
+                <a href="/account/forgot-password" class="text-foreground hover:underline font-medium">@Text["Auth.ForgotLink"]</a>
             </div>
             @if (Tenant.IsCloudMode)
             {
                 <div class="text-center text-sm mt-2 text-muted-foreground">
-                    Don't have an account? <a href="/account/register" class="text-foreground hover:underline font-medium">Register</a>
+                    @Text["Auth.NoAccount"] <a href="/account/register" class="text-foreground hover:underline font-medium">@Text["Auth.RegisterLink"]</a>
                 </div>
             }
         </form>
@@ -91,8 +91,8 @@
                 var show = input.type === 'password';
                 input.type = show ? 'text' : 'password';
                 btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-                btn.textContent = show ? 'Hide' : 'Show';
+                btn.setAttribute('aria-label', show ? (btn.getAttribute('data-hide-label') || 'Hide password') : (btn.getAttribute('data-show-label') || 'Show password'));
+                btn.textContent = show ? (btn.getAttribute('data-hide') || 'Hide') : (btn.getAttribute('data-show') || 'Show');
             });
         });
     </script>

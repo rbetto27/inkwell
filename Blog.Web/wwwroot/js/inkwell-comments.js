@@ -85,7 +85,7 @@
                     return fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch', 'Accept': 'application/json' } });
                 })
                 .then(function (res) {
-                    return res.json().catch(function () { return { ok: false, message: 'The comment could not be sent. Try again in a moment.' }; })
+                    return res.json().catch(function () { return { ok: false, message: section.getAttribute('data-comment-failed') || 'The comment could not be sent. Try again in a moment.' }; })
                         .then(function (data) { return { status: res.status, data: data }; });
                 })
                 .then(function (r) {
@@ -110,7 +110,7 @@
                     }
                     show(form, r.data.message, false);
                 })
-                .catch(function () { show(form, 'The comment could not be sent. Check your connection and try again.', false); })
+                .catch(function () { show(form, section.getAttribute('data-comment-offline') || 'The comment could not be sent. Check your connection and try again.', false); })
                 .finally(function () {
                     form.removeAttribute('aria-busy');
                     if (button) Promise.resolve(ready).then(function () { button.disabled = false; });
@@ -125,11 +125,14 @@
 	document.querySelectorAll('[data-comment-link]').forEach(function (button) {
 		if (!(navigator.clipboard && navigator.clipboard.writeText)) return;
 		button.hidden = false;
+		var copiedLabel = 'Link copied';
+		var root = document.querySelector('[data-link-copied]');
+		if (root && root.getAttribute('data-link-copied')) copiedLabel = root.getAttribute('data-link-copied');
 		button.addEventListener('click', function () {
 			var address = location.origin + location.pathname + '#' + button.getAttribute('data-comment-link');
 			var original = button.textContent;
 			navigator.clipboard.writeText(address).then(function () {
-				button.textContent = 'Link copied';
+				button.textContent = copiedLabel;
 				setTimeout(function () { button.textContent = original; }, 2500);
 			}, function () { /* the date beside it is still a link to the comment */ });
 		});

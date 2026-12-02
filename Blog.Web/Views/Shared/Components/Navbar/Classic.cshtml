@@ -83,7 +83,7 @@
     @* Mobile drawer *@
     <div x-show="mobileOpen" x-transition class="md:hidden border-t-2" style="border-color: var(--foreground); background: var(--background);">
         <div class="px-4 py-3 flex flex-col">
-            <a href="/" class="py-3 text-sm font-semibold uppercase border-b hover:opacity-60" style="border-color: var(--border);">Home</a>
+            <a href="/" class="py-3 text-sm font-semibold uppercase border-b hover:opacity-60" style="border-color: var(--border);">@Text["Public.Nav.Home"]</a>
             @foreach (var p in sortedPages)
             {
                 <a href="@p.Href" target="@(p.OpenInNewTab ? "_blank" : null)" rel="@(p.OpenInNewTab ? "noopener" : null)" class="py-3 text-sm uppercase border-b hover:opacity-60" style="border-color: var(--border); color: var(--foreground);">@if (p.Depth > 0) { <span aria-hidden="true">— </span> }@p.Title</a>

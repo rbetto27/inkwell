@@ -5,20 +5,20 @@
 *@
 @{
     Layout = "_PublicLayout";
-    ViewData["Title"] = "Unsubscribe";
+    ViewData["Title"] = Text["Public.Newsletter.UnsubscribeTitle"];
     ViewData["Robots"] = "noindex, follow";
 }
 
 <div class="min-h-[60vh] flex items-center justify-center px-4">
     <div class="w-full max-w-md text-center">
-        <h1 class="text-2xl font-bold mb-3" style="color: var(--foreground);">Unsubscribe?</h1>
+        <h1 class="text-2xl font-bold mb-3" style="color: var(--foreground);">@Text["Public.Newsletter.UnsubscribeHeading"]</h1>
         <p class="text-sm mb-6" style="color: var(--muted-foreground);">
-            <strong style="color: var(--foreground);">@Model.Email</strong> will stop getting our newsletter. You can subscribe again at any time.
+            <strong style="color: var(--foreground);">@Model.Email</strong> @Text["Public.Newsletter.WillStop"]
         </p>
         <form method="post" action="/newsletter/unsubscribe/@Uri.EscapeDataString(Model.Token)" class="flex flex-col sm:flex-row gap-3 justify-center">
             <button type="submit" class="px-5 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    style="background: var(--primary); color: var(--primary-foreground);">Unsubscribe</button>
-            <a href="/" class="px-5 py-2.5 rounded-lg text-sm font-medium border hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style="border-color: var(--border); color: var(--foreground);">Keep my subscription</a>
+                    style="background: var(--primary); color: var(--primary-foreground);">@Text["Public.Newsletter.Unsubscribe"]</button>
+            <a href="/" class="px-5 py-2.5 rounded-lg text-sm font-medium border hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style="border-color: var(--border); color: var(--foreground);">@Text["Public.Newsletter.Keep"]</a>
         </form>
     </div>
 </div>

@@ -23,9 +23,10 @@ public class TwoFactorController : Controller
     private readonly AuditService _audit;
     private readonly IpFirewallService _firewall;
     private readonly AuthService _auth;
+    private readonly SiteText _text;
 
     public TwoFactorController(TwoFactorService twoFactor, IUserRepository users, UserSignInService signIn,
-        AuditService audit, IpFirewallService firewall, AuthService auth)
+        AuditService audit, IpFirewallService firewall, AuthService auth, SiteText text)
     {
         _twoFactor = twoFactor;
         _users = users;
@@ -33,6 +34,7 @@ public class TwoFactorController : Controller
         _audit = audit;
         _firewall = firewall;
         _auth = auth;
+        _text = text;
     }
 
     private Guid CurrentUserId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
@@ -57,7 +59,7 @@ public class TwoFactorController : Controller
         if (ticket is null || _twoFactor.TicketExhausted(ticket))
         {
             DropTicket();
-            TempData["Error"] = "That sign-in has expired. Enter your email and password again.";
+            TempData["Error"] = _text["Auth.TwoFactor.Expired"];
             return Redirect("/account/login");
         }
 
@@ -89,12 +91,12 @@ public class TwoFactorController : Controller
         if (!_twoFactor.RecordFailedAttempt(ticket))
         {
             DropTicket();
-            TempData["Error"] = "Too many wrong codes. Enter your email and password to try again.";
+            TempData["Error"] = _text["Auth.TwoFactor.TooMany"];
             return Redirect("/account/login");
         }
         ViewBag.Error = result == TwoFactorCheck.SecretUnreadable
-            ? "This server cannot check codes from your authenticator app (its encryption keys changed, for example after a restore). Enter one of your recovery codes instead."
-            : "That code didn't work. Enter the 6-digit code your app shows now, or one of your recovery codes.";
+            ? _text["Auth.TwoFactor.Unreadable"]
+            : _text["Auth.TwoFactor.Wrong"];
         return View();
     }
 

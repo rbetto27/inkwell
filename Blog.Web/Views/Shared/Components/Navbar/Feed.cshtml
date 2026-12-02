@@ -19,7 +19,7 @@
 
 			<!-- Navigation Links -->
 			<div class="hidden md:flex items-center space-x-4 rtl:space-x-reverse">
-				<a href="/" class="text-sm hover:opacity-75 transition">Home</a>
+				<a href="/" class="text-sm hover:opacity-75 transition">@Text["Public.Nav.Home"]</a>
 
 				@if (Model.Categories?.Count > 0)
 				{
@@ -62,7 +62,7 @@
 	@* Mobile drawer — the button above had no handler, so phones showed no menu at all *@
 	<div x-show="mobileOpen" x-transition class="md:hidden border-t" style="display:none; background: var(--surface); border-color: var(--border);">
 		<div class="px-4 py-3 flex flex-col">
-			<a href="/" class="py-3 text-sm border-b hover:opacity-75" style="border-color: var(--border); color: var(--fg);">Home</a>
+			<a href="/" class="py-3 text-sm border-b hover:opacity-75" style="border-color: var(--border); color: var(--fg);">@Text["Public.Nav.Home"]</a>
 			@foreach (var pageView in Model.Links)
 			{
 				<a href="@pageView.Href" target="@(pageView.OpenInNewTab ? "_blank" : null)" rel="@(pageView.OpenInNewTab ? "noopener" : null)" class="py-3 text-sm border-b hover:opacity-75" style="border-color: var(--border); color: var(--fg);">@if (pageView.Depth > 0) { <span aria-hidden="true">— </span> }@pageView.Title</a>

@@ -83,7 +83,7 @@ public class DeskModernizationTests
         Assert.Contains("data-nav-group-toggle", layout);
         Assert.Contains("id=\"desk-cmdk\"", layout);                 // command palette
         Assert.Contains("data-rail-toggle", layout);                  // collapsible rail
-        Assert.Contains("aria-label=\"Breadcrumb\"", layout);
+        Assert.Contains("Desk.Shell.Breadcrumb", layout);
         Assert.DoesNotContain("@inject Blog.Core.Interfaces.IUserRepository", layout); // views never query (DeskShellService does)
         Assert.Contains("DeskShellService", layout);
 

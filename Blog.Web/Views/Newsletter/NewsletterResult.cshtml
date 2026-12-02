@@ -1,7 +1,7 @@
 @model Blog.Web.Controllers.NewsletterResultViewModel
 @{
     Layout = "_PublicLayout";
-    ViewData["Title"] = Model.Success ? "Subscription Confirmed" : "Newsletter";
+    ViewData["Title"] = Model.Success ? Text["Public.Newsletter.ConfirmedTitle"] : Text["Public.Newsletter.ResultTitle"];
 }
 
 <div class="min-h-[60vh] flex items-center justify-center px-4">
@@ -19,6 +19,6 @@
             </div>
         }
         <p class="text-lg mb-6" style="color: var(--foreground);">@Model.Message</p>
-        <a href="/" class="px-6 py-2.5 rounded-md text-sm font-medium hover:opacity-90 transition-opacity" style="background: var(--primary); color: var(--primary-foreground);">Back to Blog</a>
+        <a href="/" class="px-6 py-2.5 rounded-md text-sm font-medium hover:opacity-90 transition-opacity" style="background: var(--primary); color: var(--primary-foreground);">@Text["Public.Newsletter.BackToBlog"]</a>
     </div>
 </div>

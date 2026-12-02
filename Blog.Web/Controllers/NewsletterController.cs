@@ -16,11 +16,13 @@ public class NewsletterController : Controller
     private readonly IUserRepository _users;
     private readonly ReCaptchaService _recaptcha;
     private readonly IAntiforgery _antiforgery;
+    private readonly SiteText _text;
 
     public NewsletterController(IMemberRepository members, IEmailService email,
         ISettingRepository settings, ITenantContext tenantContext, IUserRepository users,
-        ReCaptchaService recaptcha, IAntiforgery antiforgery)
+        ReCaptchaService recaptcha, IAntiforgery antiforgery, SiteText text)
     {
+        _text = text;
         _antiforgery = antiforgery;
         _members = members;
         _email = email;
@@ -56,7 +58,7 @@ public class NewsletterController : Controller
         if (!await _antiforgery.IsRequestValidAsync(HttpContext))
         {
             if (isAjax)
-                return BadRequest(new { success = false, message = "The sign-up form has expired. Reload the page and try again." });
+                return BadRequest(new { success = false, message = _text["Public.Newsletter.Expired"] });
             return View("Subscribe", new NewsletterSubscribeViewModel(email, name?.Trim(), null, false));
         }
 
@@ -73,11 +75,11 @@ public class NewsletterController : Controller
         }
 
         if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
-            return Fail("Please enter a valid email address.");
+            return Fail(_text["Public.Newsletter.InvalidEmail"]);
 
         var captchaToken = Request.Form["g-recaptcha-response"].ToString();
         if (!await _recaptcha.ValidateAsync(captchaToken))
-            return Fail("reCAPTCHA verification failed. Please try again.");
+            return Fail(_text["Public.Newsletter.CaptchaFailed"]);
 
         var existing = await _members.GetByEmailAsync(email);
         // Someone who left, or whose address once bounced, can join again: they confirm afresh, like anyone new.
@@ -86,15 +88,15 @@ public class NewsletterController : Controller
         {
             var token = await _members.RestartAsync(existing.Id);
             var site = (await _settings.GetSettingsAsync(await GetOwnerIdAsync())).SiteName ?? "Blog";
-            await _email.SendAsync(email, existing.Name ?? email, $"Confirm your subscription to {site}",
+            await _email.SendAsync(email, existing.Name ?? email, _text.Get("Email.Newsletter.ConfirmSubject", ("site", site)),
                 BuildConfirmEmail(site, $"{Request.Scheme}://{Request.Host}/newsletter/confirm/{token}", existing.Name));
-            return Ok("Almost done! Check your inbox to confirm your subscription.");
+            return Ok(_text["Public.Newsletter.AlmostDone"]);
         }
         if (existing != null)
         {
             var dupMsg = existing.Status == "confirmed"
-                ? "You're already subscribed!"
-                : "Check your inbox — a confirmation email was already sent.";
+                ? _text["Public.Newsletter.AlreadySubscribed"]
+                : _text["Public.Newsletter.ConfirmationAlreadySent"];
             return Ok(dupMsg);
         }
 
@@ -116,9 +118,9 @@ public class NewsletterController : Controller
 
         var siteName = siteSettings.SiteName ?? "Blog";
         var html = BuildConfirmEmail(siteName, confirmUrl, name);
-        await _email.SendAsync(email, name ?? email, $"Confirm your subscription to {siteName}", html);
+        await _email.SendAsync(email, name ?? email, _text.Get("Email.Newsletter.ConfirmSubject", ("site", siteName)), html);
 
-        return Ok("Almost there! Check your inbox to confirm your subscription.");
+        return Ok(_text["Public.Newsletter.AlmostThere"]);
     }
 
     [HttpGet("confirm/{token}")]
@@ -126,10 +128,10 @@ public class NewsletterController : Controller
     {
         var member = await _members.GetByConfirmTokenAsync(token);
         if (member == null)
-            return View("NewsletterResult", new NewsletterResultViewModel("Invalid or expired confirmation link.", false));
+            return View("NewsletterResult", new NewsletterResultViewModel(_text["Public.Newsletter.InvalidConfirm"], false));
 
         if (member.Status == "confirmed")
-            return View("NewsletterResult", new NewsletterResultViewModel("You're already confirmed — welcome!", true));
+            return View("NewsletterResult", new NewsletterResultViewModel(_text["Public.Newsletter.AlreadyConfirmed"], true));
 
         await _members.ConfirmAsync(member.Id);
         await HttpContext.RequestServices.GetRequiredService<Blog.Web.Services.Webhooks.WebhookPublisher>().SubscriberChangedAsync(HttpContext, member, confirmed: true);
@@ -139,9 +141,9 @@ public class NewsletterController : Controller
         var siteName = siteSettings.SiteName ?? "Blog";
         var unsubUrl = $"{Request.Scheme}://{Request.Host}/newsletter/unsubscribe/{member.UnsubscribeToken}";
         var html = BuildWelcomeEmail(siteName, member.Name ?? member.Email, unsubUrl);
-        await _email.SendAsync(member.Email, member.Name ?? member.Email, $"Welcome to {siteName}!", html);
+        await _email.SendAsync(member.Email, member.Name ?? member.Email, _text.Get("Email.Newsletter.WelcomeSubject", ("site", siteName)), html);
 
-        return View("NewsletterResult", new NewsletterResultViewModel($"You're confirmed! Welcome to {siteName}.", true));
+        return View("NewsletterResult", new NewsletterResultViewModel(_text.Get("Public.Newsletter.Confirmed", ("site", siteName)), true));
     }
 
     /// <summary>
@@ -153,9 +155,9 @@ public class NewsletterController : Controller
     {
         var member = await _members.GetByUnsubscribeTokenAsync(token);
         if (member == null)
-            return View("NewsletterResult", new NewsletterResultViewModel("This unsubscribe link is not valid. It may already have been used to leave and rejoin.", false));
+            return View("NewsletterResult", new NewsletterResultViewModel(_text["Public.Newsletter.InvalidUnsubUsed"], false));
         if (member.Status == "unsubscribed")
-            return View("NewsletterResult", new NewsletterResultViewModel("You are already unsubscribed. You will not get any more emails.", true));
+            return View("NewsletterResult", new NewsletterResultViewModel(_text["Public.Newsletter.AlreadyUnsubscribed"], true));
         Response.Headers["X-Robots-Tag"] = "noindex";
         return View("Unsubscribe", new NewsletterUnsubscribeViewModel(token, member.Email));
     }
@@ -171,14 +173,14 @@ public class NewsletterController : Controller
         var member = await _members.GetByUnsubscribeTokenAsync(token);
         var oneClick = Request.HasFormContentType && Request.Form["List-Unsubscribe"] == "One-Click";
         if (member == null)
-            return oneClick ? NotFound() : View("NewsletterResult", new NewsletterResultViewModel("This unsubscribe link is not valid.", false));
+            return oneClick ? NotFound() : View("NewsletterResult", new NewsletterResultViewModel(_text["Public.Newsletter.InvalidUnsub"], false));
         if (member.Status != "unsubscribed")
         {
             await _members.UnsubscribeAsync(member.Id);
             await HttpContext.RequestServices.GetRequiredService<Blog.Web.Services.Webhooks.WebhookPublisher>().SubscriberChangedAsync(HttpContext, member, confirmed: false);
         }
         if (oneClick) return Content("Unsubscribed.", "text/plain");
-        return View("NewsletterResult", new NewsletterResultViewModel("You are unsubscribed. You will not get any more emails.", true));
+        return View("NewsletterResult", new NewsletterResultViewModel(_text["Public.Newsletter.Unsubscribed"], true));
     }
 
     private async Task<Guid> GetOwnerIdAsync()
@@ -189,32 +191,47 @@ public class NewsletterController : Controller
         return admin?.Id ?? Guid.Empty;
     }
 
-    private static string BuildConfirmEmail(string siteName, string confirmUrl, string? name)
+    private string BuildConfirmEmail(string siteName, string confirmUrl, string? name)
     {
-        var greeting = string.IsNullOrEmpty(name) ? "Hi there" : $"Hi {System.Net.WebUtility.HtmlEncode(name)}";   // the name is what the reader typed
+        // The name is what the reader typed, so it is encoded before it enters the sentence.
+        var greeting = string.IsNullOrEmpty(name)
+            ? _text["Email.Newsletter.HiThere"]
+            : _text.Get("Email.Newsletter.HiName", ("name", System.Net.WebUtility.HtmlEncode(name)));
+        var site = System.Net.WebUtility.HtmlEncode(siteName);
+        var href = System.Net.WebUtility.HtmlEncode(confirmUrl);
+        var thanks = _text["Email.Newsletter.Thanks"];
+        var button = System.Net.WebUtility.HtmlEncode(_text["Email.Newsletter.ConfirmButton"]);
+        var paste = _text["Email.Newsletter.Paste"];
+        var ignore = _text["Email.Newsletter.Ignore"];
         return $"""
             <!DOCTYPE html><html><body style="font-family:sans-serif;max-width:600px;margin:40px auto;color:#111;line-height:1.6">
-            <h2 style="margin-bottom:8px">{System.Net.WebUtility.HtmlEncode(siteName)}</h2>
+            <h2 style="margin-bottom:8px">{site}</h2>
             <p>{greeting},</p>
-            <p>Thanks for signing up! Click the button below to confirm your subscription.</p>
+            <p>{thanks}</p>
             <p style="margin:32px 0">
-              <a href="{confirmUrl}" style="background:#111;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600">Confirm Subscription</a>
+              <a href="{href}" style="background:#111;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600">{button}</a>
             </p>
-            <p style="font-size:13px;color:#666">Or paste this link into your browser:<br><a href="{confirmUrl}">{confirmUrl}</a></p>
-            <p style="font-size:12px;color:#6b6b6b;margin-top:40px">If you didn't sign up, you can safely ignore this email.</p>
+            <p style="font-size:13px;color:#666">{paste}<br><a href="{href}">{href}</a></p>
+            <p style="font-size:12px;color:#6b6b6b;margin-top:40px">{ignore}</p>
             </body></html>
             """;
     }
 
-    private static string BuildWelcomeEmail(string siteName, string name, string unsubUrl)
+    private string BuildWelcomeEmail(string siteName, string name, string unsubUrl)
     {
+        var heading = _text.Get("Email.Newsletter.WelcomeHeading", ("site", System.Net.WebUtility.HtmlEncode(siteName)));
+        var greeting = _text.Get("Email.Newsletter.HiName", ("name", System.Net.WebUtility.HtmlEncode(name)));
+        var subscribed = _text["Email.Newsletter.NowSubscribed"];
+        var dontWant = _text["Email.Newsletter.DontWant"];
+        var unsubscribe = System.Net.WebUtility.HtmlEncode(_text["Email.Newsletter.Unsubscribe"]);
+        var href = System.Net.WebUtility.HtmlEncode(unsubUrl);
         return $"""
             <!DOCTYPE html><html><body style="font-family:sans-serif;max-width:600px;margin:40px auto;color:#111;line-height:1.6">
-            <h2 style="margin-bottom:8px">Welcome to {System.Net.WebUtility.HtmlEncode(siteName)}!</h2>
-            <p>Hi {System.Net.WebUtility.HtmlEncode(name)},</p>
-            <p>You're now subscribed. You'll get our newsletter whenever we send one.</p>
+            <h2 style="margin-bottom:8px">{heading}</h2>
+            <p>{greeting},</p>
+            <p>{subscribed}</p>
             <p style="font-size:12px;color:#6b6b6b;margin-top:40px">
-              Don't want to hear from us? <a href="{unsubUrl}" style="color:#6b6b6b">Unsubscribe</a>
+              {dontWant} <a href="{href}" style="color:#6b6b6b">{unsubscribe}</a>
             </p>
             </body></html>
             """;

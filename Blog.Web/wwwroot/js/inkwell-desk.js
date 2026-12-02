@@ -262,7 +262,7 @@
         const sync = () => {
             const on = document.documentElement.getAttribute('data-desk-rail') === 'true';
             rail.setAttribute('aria-pressed', on ? 'true' : 'false');
-            rail.setAttribute('aria-label', on ? 'Expand sidebar' : 'Collapse sidebar');
+            rail.setAttribute('aria-label', on ? (rail.getAttribute('data-expand') || 'Expand sidebar') : (rail.getAttribute('data-collapse') || 'Collapse sidebar'));
         };
         sync();
         rail.addEventListener('click', () => {
@@ -306,7 +306,7 @@
     function render() {
         const raw = input.value.trim(), q = raw.toLowerCase();
         results = all.map(e => ({ e, s: score(e, q) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.e).slice(0, 12);
-        if (q) results.push({ group: 'Search', label: 'Search posts for “' + raw + '”', href: data.search + encodeURIComponent(raw), icon: searchIcon });
+        if (q) results.push({ group: data.searchGroup || 'Search', label: (data.searchTemplate || 'Search posts for “{query}”').split('{query}').join(raw), href: data.search + encodeURIComponent(raw), icon: searchIcon });
         selected = 0;
         list.innerHTML = '';
         let lastGroup = null;

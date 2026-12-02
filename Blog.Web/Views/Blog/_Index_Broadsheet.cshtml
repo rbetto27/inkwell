@@ -30,7 +30,7 @@
         <span style="font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--fg-meta);">@Dates.Today()</span>
         @if (!string.IsNullOrEmpty(searchTerm))
         {
-            <span style="font-family:var(--sans);font-size:11px;color:var(--fg-meta);">Search: "@searchTerm" — <a href="/" style="color:var(--fg-meta);">clear</a></span>
+            <span style="font-family:var(--sans);font-size:11px;color:var(--fg-meta);">@Text["Public.Listing.SearchColon"] "@searchTerm" — <a href="/" style="color:var(--fg-meta);">@Text["Public.Listing.Clear"]</a></span>
         }
     </div>
 
@@ -118,7 +118,7 @@
                 <a href="?page=@(Model.Page-1)@baseQuery" style="font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--fg);text-decoration:none;">← Previous Edition</a>
             }
             else { <span></span> }
-            <span style="font-family:var(--sans);font-size:11px;color:var(--fg-meta);">Page @Model.Page of @Model.TotalPages</span>
+            <span style="font-family:var(--sans);font-size:11px;color:var(--fg-meta);">@Text.Get("Public.Listing.PageOf", ("page", Model.Page.ToString(CultureInfo.InvariantCulture)), ("pages", Model.TotalPages.ToString(CultureInfo.InvariantCulture)))</span>
             @if (Model.Page < Model.TotalPages)
             {
                 <a href="?page=@(Model.Page+1)@baseQuery" style="font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--fg);text-decoration:none;">Next Edition →</a>

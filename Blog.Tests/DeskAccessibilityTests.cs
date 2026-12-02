@@ -112,7 +112,8 @@ public class DeskAccessibilityTests
             var start = layout.IndexOf($"id=\"{id}\"", StringComparison.Ordinal);
             Assert.True(start >= 0, id);
             var block = layout[start..layout.IndexOf("</div>", start, StringComparison.Ordinal)];
-            Assert.Contains("aria-label=\"Dismiss notification\"", block);
+            Assert.Contains("aria-label=", block);
+            Assert.Contains("Desk.Shell.Dismiss", block);
         }
 
         // The only timer in the layout removes the success toast and nothing else.

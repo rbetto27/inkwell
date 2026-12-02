@@ -28,10 +28,11 @@ public class MobileNavAndTocTests
         Assert.DoesNotMatch("class=\"[^\"]*\\bhidden\\b", aside);      // slid off-screen, never display:none
         Assert.Contains("-translate-x-full", aside);
         Assert.Contains("md:translate-x-0", aside);
-        Assert.Contains("aria-label=\"Admin navigation\"", aside);
+        Assert.Contains("Desk.Shell.Navigation", aside);
 
         var opener = Regex.Match(layout, "<button[^>]*data-nav-open[^>]*>").Value;
-        Assert.Contains("aria-label=\"Open menu\"", opener);
+        Assert.Contains("aria-label=", opener);
+        Assert.Contains("Desk.Shell.OpenMenu", opener);
         Assert.Contains("aria-controls=\"sidebar\"", opener);
         Assert.Contains("aria-expanded=", opener);
         Assert.Contains("data-nav-close", layout);

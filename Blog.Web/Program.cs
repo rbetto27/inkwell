@@ -131,6 +131,11 @@ builder.Services.AddScoped<Blog.Core.Interfaces.IScheduledJob, Blog.Web.Services
 builder.Services.AddScoped<Blog.Web.Services.TwoFactorService>();
 builder.Services.AddScoped<Blog.Web.Services.CustomFieldsEditor>();   // custom fields in the post and page editors (ADR-0025)
 builder.Services.AddScoped<Blog.Web.Services.SiteDates>();   // every human-readable date: site time zone + locale (ADR-0027)
+// Interface language packs: Localization/*.json ships with the app (en is complete); App_Data/Localization overlays a key or adds a language.
+builder.Services.AddSingleton(Blog.Core.Services.TextCatalogLoader.Load(
+    Path.Combine(builder.Environment.ContentRootPath, "Localization"),
+    Path.Combine(builder.Environment.ContentRootPath, "App_Data", "Localization")));
+builder.Services.AddScoped<Blog.Web.Services.SiteText>();
 builder.Services.AddScoped<Blog.Web.Services.DateSettingsCatalog>();   // countries, zones and date formats offered in Settings (ADR-0027)
 builder.Services.AddScoped<Blog.Web.Services.UserSignInService>();
 builder.Services.AddScoped<Blog.Core.Interfaces.IScheduledJob, Blog.Web.Services.Jobs.BackupJob>();
@@ -541,6 +546,8 @@ app.UseMiddleware<Blog.Web.Middleware.TwoFactorEnforcementMiddleware>();
 // A brand-new self-hosted install opens the setup wizard from the home page (remembered once installed).
 app.UseMiddleware<Blog.Web.Middleware.FirstRunRedirectMiddleware>();
 app.UseTenantResolution();
+// UI culture follows the site language on reader pages. After the tenant, before the holding page. Does not change CurrentCulture.
+app.UseMiddleware<Blog.Web.Middleware.UiCultureMiddleware>();
 // Maintenance mode: needs the signed-in user (staff pass) and the tenant, so it sits after both. Fails open.
 app.UseMiddleware<Blog.Web.Middleware.MaintenanceModeMiddleware>();
 app.UseCrawlerVisitTracking();

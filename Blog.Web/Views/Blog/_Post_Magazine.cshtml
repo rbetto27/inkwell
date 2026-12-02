@@ -10,7 +10,7 @@
 
         @* Eyebrow: section · breadcrumb *@
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:var(--sp-5);">
-            <a href="/" style="font-family:var(--sans);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.14em;color:var(--fg-meta);text-decoration:none;">Home</a>
+            <a href="/" style="font-family:var(--sans);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.14em;color:var(--fg-meta);text-decoration:none;">@Text["Public.Nav.Home"]</a>
             @if (primaryCategory != null)
             {
                 <span style="font-family:var(--sans);font-size:11px;color:var(--fg-meta);">·</span>
@@ -45,7 +45,7 @@
                      style="width:36px;height:36px;border-radius:var(--r-1);object-fit:cover;border:1px solid var(--border);" />
                 <div>
                     <div style="font-family:var(--sans);font-size:13px;font-weight:500;color:var(--fg);line-height:1.2;">
-                        @{ var mAuthorSlug = ViewBag.AuthorSlug as string; var mAuthorName = string.IsNullOrEmpty(Model.AuthorName) ? "The editors" : Model.AuthorName; }
+                        @{ var mAuthorSlug = ViewBag.AuthorSlug as string; var mAuthorName = string.IsNullOrEmpty(Model.AuthorName) ? Text["Public.Post.Editors"] : Model.AuthorName; }
                         @if (!string.IsNullOrEmpty(mAuthorSlug)) { <a href="/author/@mAuthorSlug" rel="author" style="color:inherit;text-decoration:none;">@mAuthorName</a> } else { @mAuthorName }@(!string.IsNullOrEmpty(Model.AuthorCredentials) ? $", {Model.AuthorCredentials}" : "")
                     </div>
                     @if (!string.IsNullOrEmpty(Model.AuthorSpecialty))
@@ -53,7 +53,7 @@
                         <div class="meta" style="margin-top:1px;">@Model.AuthorSpecialty</div>
                     }
                     <div class="meta" style="margin-top:2px;">
-                        @Dates.Long(Model.PublishedAt) · @readingMinutes min read · @Model.ViewCount views
+                        @Dates.Long(Model.PublishedAt) · @Text.Get("Public.Post.ReadingTime", ("count", readingMinutes.ToString(CultureInfo.InvariantCulture))) · @Text.Get("Public.Post.Views", ("count", Model.ViewCount.ToString(CultureInfo.InvariantCulture)))
                     </div>
                     @if (Model.LastVerifiedAt.HasValue || Model.NextReviewAt.HasValue)
                     {
@@ -184,7 +184,7 @@
                                     <div class="eyebrow" style="margin-bottom:6px;">@rp.Categories.First().Name</div>
                                 }
                                 <div class="ink-related-card-title">@rp.Title</div>
-                                <div class="byline" style="margin-top:4px;">@(string.IsNullOrEmpty(rp.AuthorName) ? "The editors" : rp.AuthorName) · @rpMinutes min read</div>
+                                <div class="byline" style="margin-top:4px;">@(string.IsNullOrEmpty(rp.AuthorName) ? Text["Public.Post.Editors"] : rp.AuthorName) · @Text.Get("Public.Post.ReadingTime", ("count", rpMinutes.ToString(CultureInfo.InvariantCulture)))</div>
                             </div>
                         </a>
                     }

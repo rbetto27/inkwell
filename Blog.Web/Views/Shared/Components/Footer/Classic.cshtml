@@ -26,7 +26,7 @@
             <div class="flex flex-col gap-3">
                 <span class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="color: var(--muted-foreground);">Follow Us</span>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <a href="/feed" class="w-9 h-9 flex items-center justify-center border hover:opacity-60 transition-opacity" style="border-color: var(--foreground); color: var(--foreground);" title="RSS Feed">
+                    <a href="/feed" class="w-9 h-9 flex items-center justify-center border hover:opacity-60 transition-opacity" style="border-color: var(--foreground); color: var(--foreground);" title="@(Text["Public.Nav.RssFeed"])">
                         <i class="bi bi-rss-fill text-sm"></i>
                     </a>
                     @if (!string.IsNullOrEmpty(twitter))   { <a href="@twitter"   target="_blank" class="w-9 h-9 flex items-center justify-center border hover:opacity-60 transition-opacity" style="border-color: var(--foreground); color: var(--foreground);" title="X / Twitter"><i class="bi bi-twitter-x text-sm"></i></a> }
@@ -44,7 +44,7 @@
     <div class="border-t py-4 text-xs" style="border-color: var(--border); color: var(--muted-foreground);">
         <div class="container xl:max-w-6xl mx-auto px-4 flex items-center justify-between">
             <span>Copyright &copy; @Dates.Year @siteName</span>
-            <a href="/" class="hover:opacity-60 transition-opacity uppercase tracking-widest text-[10px]">Home</a>
+            <a href="/" class="hover:opacity-60 transition-opacity uppercase tracking-widest text-[10px]">@Text["Public.Nav.Home"]</a>
         </div>
     </div>
 </footer>

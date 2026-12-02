@@ -23,14 +23,14 @@
 @if (!string.IsNullOrEmpty(searchTerm))
 {
     <div style="max-width:var(--container);margin:0 auto;padding:var(--sp-8) var(--gutter) 0;font-family:var(--sans);font-size:13px;color:var(--fg-meta);">
-        Results for <strong>"@searchTerm"</strong> — <a href="/" style="color:var(--fg-meta);">clear</a>
+        @Text["Public.Listing.ResultsFor"] <strong>"@searchTerm"</strong> — <a href="/" style="color:var(--fg-meta);">@Text["Public.Listing.Clear"]</a>
     </div>
 }
 
 @if (!posts.Any())
 {
     <div style="max-width:var(--container);margin:0 auto;padding:var(--sp-16) var(--gutter);text-align:center;">
-        <p style="font-family:var(--serif);font-size:1.25rem;color:var(--fg-meta);">No posts yet.</p>
+        <p style="font-family:var(--serif);font-size:1.25rem;color:var(--fg-meta);">@Text["Public.Listing.NoPostsYet"]</p>
     </div>
 }
 else
@@ -103,13 +103,13 @@ else
     <div style="max-width:var(--container);margin:var(--sp-16) auto 0;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:var(--sp-8);">
         @if (Model.Page > 1)
         {
-            <a href="?page=@(Model.Page-1)@baseQuery" style="font-family:var(--sans);font-size:13px;font-weight:600;color:var(--fg);text-decoration:none;">← Newer</a>
+            <a href="?page=@(Model.Page-1)@baseQuery" style="font-family:var(--sans);font-size:13px;font-weight:600;color:var(--fg);text-decoration:none;">@Text["Public.Listing.Newer"]</a>
         }
         else { <span></span> }
         <span style="font-family:var(--sans);font-size:11px;color:var(--fg-meta);">@Model.Page / @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a href="?page=@(Model.Page+1)@baseQuery" style="font-family:var(--sans);font-size:13px;font-weight:600;color:var(--fg);text-decoration:none;">Older →</a>
+            <a href="?page=@(Model.Page+1)@baseQuery" style="font-family:var(--sans);font-size:13px;font-weight:600;color:var(--fg);text-decoration:none;">@Text["Public.Listing.Older"]</a>
         }
         else { <span></span> }
     </div>

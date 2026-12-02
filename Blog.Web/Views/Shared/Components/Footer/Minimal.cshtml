@@ -24,7 +24,7 @@
             </div>
             @* Socials — bare icons, no borders *@
             <div class="flex items-center gap-5">
-                <a href="/feed" class="hover:opacity-40 transition-opacity" style="color: var(--foreground);" title="RSS Feed">
+                <a href="/feed" class="hover:opacity-40 transition-opacity" style="color: var(--foreground);" title="@(Text["Public.Nav.RssFeed"])">
                     <i class="bi bi-rss-fill text-lg"></i>
                 </a>
                 @if (!string.IsNullOrEmpty(twitter))   { <a href="@twitter"   target="_blank" class="hover:opacity-40 transition-opacity" style="color: var(--foreground);" title="X / Twitter"><i class="bi bi-twitter-x text-lg"></i></a> }
@@ -41,6 +41,6 @@
     <div class="h-px mx-6" style="background: var(--border);"></div>
     <div class="container xl:max-w-6xl mx-auto px-6 py-5 flex items-center justify-between text-xs" style="color: var(--muted-foreground);">
         <span>&copy; @Dates.Year @siteName</span>
-        <a href="/" class="hover:opacity-50 transition-opacity uppercase tracking-[0.15em]">Home</a>
+        <a href="/" class="hover:opacity-50 transition-opacity uppercase tracking-[0.15em]">@Text["Public.Nav.Home"]</a>
     </div>
 </footer>

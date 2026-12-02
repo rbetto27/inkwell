@@ -47,7 +47,7 @@
         <div class="container xl:max-w-6xl mx-auto px-4 flex items-center justify-between" style="height: 2.75rem;">
             @* Left: page links *@
             <div class="flex items-center gap-0 text-xs uppercase tracking-widest hidden md:flex">
-                <a href="/" class="px-3 py-1 hover:opacity-60 transition-opacity border-e border-dashed" style="border-color: var(--border);">Home</a>
+                <a href="/" class="px-3 py-1 hover:opacity-60 transition-opacity border-e border-dashed" style="border-color: var(--border);">@Text["Public.Nav.Home"]</a>
                 @foreach (var navPage in sortedPages.Where(l => l.Depth == 0).Take(4))
                 {
                     <a href="@navPage.Href" target="@(navPage.OpenInNewTab ? "_blank" : null)" rel="@(navPage.OpenInNewTab ? "noopener" : null)" class="px-3 py-1 hover:opacity-60 transition-opacity border-e border-dashed" style="border-color: var(--border);">@if (navPage.Depth > 0) { <span aria-hidden="true">— </span> }@navPage.Title</a>
@@ -96,7 +96,7 @@
     @* Mobile menu slide-down *@
     <div x-show="mobileOpen" x-transition class="md:hidden border-b border-dashed" style="background: var(--background); border-color: var(--border);">
         <div class="px-4 py-3 flex flex-col gap-0">
-            <a href="/" class="py-2.5 text-xs uppercase tracking-widest border-b border-dashed hover:opacity-60" style="border-color: var(--border);">Home</a>
+            <a href="/" class="py-2.5 text-xs uppercase tracking-widest border-b border-dashed hover:opacity-60" style="border-color: var(--border);">@Text["Public.Nav.Home"]</a>
             @foreach (var p in sortedPages)
             {
                 <a href="@p.Href" target="@(p.OpenInNewTab ? "_blank" : null)" rel="@(p.OpenInNewTab ? "noopener" : null)" class="py-2.5 text-xs uppercase tracking-widest border-b border-dashed hover:opacity-60" style="border-color: var(--border);">@if (p.Depth > 0) { <span aria-hidden="true">— </span> }@p.Title</a>

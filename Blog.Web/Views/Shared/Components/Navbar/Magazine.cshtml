@@ -87,7 +87,7 @@
     @* Mobile menu *@
     <div x-show="mobileOpen" x-transition class="md:hidden" style="background: var(--primary);">
         <div class="px-4 py-3 flex flex-col gap-0.5 pb-4">
-            <a href="/" class="py-2.5 text-sm font-semibold border-b hover:opacity-60" style="border-color: color-mix(in srgb, var(--primary-foreground) 20%, transparent); color: var(--primary-foreground);">Home</a>
+            <a href="/" class="py-2.5 text-sm font-semibold border-b hover:opacity-60" style="border-color: color-mix(in srgb, var(--primary-foreground) 20%, transparent); color: var(--primary-foreground);">@Text["Public.Nav.Home"]</a>
             @foreach (var p in sortedPages)
             {
                 <a href="@p.Href" target="@(p.OpenInNewTab ? "_blank" : null)" rel="@(p.OpenInNewTab ? "noopener" : null)" class="py-2.5 text-sm border-b hover:opacity-60" style="border-color: color-mix(in srgb, var(--primary-foreground) 20%, transparent); color: var(--primary-foreground);">@if (p.Depth > 0) { <span aria-hidden="true">— </span> }@p.Title</a>

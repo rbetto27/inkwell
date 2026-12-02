@@ -46,7 +46,8 @@
 
         el('ikd-icon').textContent = tone.icon;
         el('ikd-icon').className = 'w-9 h-9 rounded-full flex items-center justify-center text-base font-bold shrink-0 ' + tone.ring;
-        el('ikd-title').textContent = opts.title || (mode === 'prompt' ? 'Enter a value' : 'Confirm this action?');
+        const fallback = name => (d.getAttribute(name) || '');
+        el('ikd-title').textContent = opts.title || (mode === 'prompt' ? (fallback('data-title-prompt') || 'Enter a value') : (fallback('data-title-confirm') || 'Confirm this action?'));
         el('ikd-body').textContent = opts.body || '';
         el('ikd-body').hidden = !opts.body;
 
@@ -54,9 +55,9 @@
         const typedWrap = el('ikd-typed-wrap'), typed = el('ikd-typed'), typedWord = el('ikd-typed-word');
         const ok = el('ikd-ok'), cancel = el('ikd-cancel');
 
-        ok.textContent = opts.action || (mode === 'prompt' ? 'Insert' : 'Confirm');
+        ok.textContent = opts.action || (mode === 'prompt' ? (fallback('data-action-prompt') || 'Insert') : (fallback('data-action-confirm') || 'Confirm'));
         ok.className = tone.btn;
-        cancel.textContent = opts.cancel || 'Cancel';
+        cancel.textContent = opts.cancel || fallback('data-cancel') || 'Cancel';
 
         // Prompt input
         inputWrap.hidden = mode !== 'prompt';

@@ -31,7 +31,7 @@
     @if (!string.IsNullOrEmpty(searchTerm))
     {
         <div style="margin-bottom:var(--sp-8);padding-bottom:var(--sp-6);border-bottom:1px solid var(--border);">
-            <span style="font-family:var(--sans);font-size:13px;color:var(--fg-meta);">Results for</span>
+            <span style="font-family:var(--sans);font-size:13px;color:var(--fg-meta);">@Text["Public.Listing.ResultsFor"]</span>
             <strong style="font-family:var(--serif);font-size:1.125rem;margin-inline-start:6px;">"@searchTerm"</strong>
             <a href="/" style="margin-inline-start:12px;font-family:var(--sans);font-size:11px;color:var(--fg-meta);text-decoration:none;opacity:.7;">Clear ✕</a>
         </div>
@@ -55,7 +55,7 @@
     @if (!Model.Items.Any())
     {
         <div style="padding:var(--sp-16) 0;text-align:center;">
-            <p style="font-family:var(--serif);font-size:1.25rem;color:var(--fg-meta);">No posts found.</p>
+            <p style="font-family:var(--serif);font-size:1.25rem;color:var(--fg-meta);">@Text["Public.Listing.NoPostsSentence"]</p>
             <a href="/" style="display:inline-block;margin-top:var(--sp-6);font-family:var(--sans);font-size:13px;font-weight:600;color:var(--link);">Back to Home</a>
         </div>
     }

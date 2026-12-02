@@ -15,11 +15,13 @@ public sealed class MaintenanceModeMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly MaintenanceGate _gate;
+    private readonly TextCatalog? _text;
 
-    public MaintenanceModeMiddleware(RequestDelegate next, MaintenanceGate gate)
+    public MaintenanceModeMiddleware(RequestDelegate next, MaintenanceGate gate, TextCatalog? text = null)
     {
         _next = next;
         _gate = gate;
+        _text = text;
     }
 
     public async Task InvokeAsync(HttpContext ctx)
@@ -50,6 +52,18 @@ public sealed class MaintenanceModeMiddleware
         ctx.Response.Headers.CacheControl = "no-store";
         ctx.Response.Headers["X-Robots-Tag"] = "noindex";
         if (!HttpMethods.IsHead(ctx.Request.Method))
-            await ctx.Response.WriteAsync(MaintenanceMode.Page(state.SiteName, state.Message, state.Language, TextDirection.For(state.Language)));
+            await ctx.Response.WriteAsync(MaintenanceMode.Page(
+                state.SiteName, state.Message, state.Language, TextDirection.For(state.Language), HoldingCopy(state.Language)));
+    }
+
+    /// <summary>Null when no catalog was supplied, so the page keeps its English wording.</summary>
+    private MaintenanceMode.HoldingCopy? HoldingCopy(string? language)
+    {
+        if (_text is null) return null;
+        return new MaintenanceMode.HoldingCopy(
+            _text.Get(language, "Maintenance.FallbackSiteName"),
+            _text.Get(language, "Maintenance.TitleSuffix"),
+            _text.Get(language, "Maintenance.Heading"),
+            _text.Get(language, "Maintenance.DefaultMessage"));
     }
 }

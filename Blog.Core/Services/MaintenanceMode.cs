@@ -17,6 +17,12 @@ public static class MaintenanceMode
 
     public const string DefaultMessage = "We are making some changes and will be back shortly.";
 
+    /// <summary>
+    /// Translated chrome for <see cref="Page"/>. Null keeps the English wording, which is what a caller
+    /// without a language pack (and the existing tests) still get.
+    /// </summary>
+    public sealed record HoldingCopy(string FallbackSiteName, string TitleSuffix, string Heading, string DefaultMessage);
+
     // Addresses that must keep working: the Desk and sign-in (or nobody could switch it off), the API
     // and MCP endpoint (they authenticate by key and answer for themselves), setup, health checks,
     // error pages, robots.txt (a 503 there stops crawling of everything), security.txt, the page-view
@@ -51,11 +57,15 @@ public static class MaintenanceMode
     /// The holding page: one self-contained document with no script, no outside file and no link into
     /// the site, readable in both colour schemes. Everything from settings is HTML-encoded.
     /// </summary>
-    public static string Page(string? siteName, string? message, string? language, string? direction)
+    public static string Page(string? siteName, string? message, string? language, string? direction, HoldingCopy? copy = null)
     {
-        var name = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(siteName) ? "This site" : siteName.Trim());
+        var fallbackName = string.IsNullOrWhiteSpace(copy?.FallbackSiteName) ? "This site" : copy.FallbackSiteName;
+        var suffix = string.IsNullOrWhiteSpace(copy?.TitleSuffix) ? "back shortly" : copy.TitleSuffix;
+        var heading = string.IsNullOrWhiteSpace(copy?.Heading) ? "Back shortly" : copy.Heading;
+        var defaultMessage = string.IsNullOrWhiteSpace(copy?.DefaultMessage) ? DefaultMessage : copy.DefaultMessage;
+        var name = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(siteName) ? fallbackName : siteName.Trim());
         var cleaned = CleanMessage(message);
-        var text = WebUtility.HtmlEncode(cleaned.Length == 0 ? DefaultMessage : cleaned);
+        var text = WebUtility.HtmlEncode(cleaned.Length == 0 ? defaultMessage : cleaned);
         var lang = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(language) ? "en" : language.Trim());
         var dir = direction == "rtl" ? "rtl" : "ltr";
         return
@@ -63,7 +73,7 @@ public static class MaintenanceMode
             $"<html lang=\"{lang}\" dir=\"{dir}\">\n<head>\n<meta charset=\"UTF-8\">\n" +
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
             "<meta name=\"robots\" content=\"noindex\">\n" +
-            $"<title>{name}: back shortly</title>\n" +
+            $"<title>{name}: {WebUtility.HtmlEncode(suffix)}</title>\n" +
             "<style>\n" +
             ":root{color-scheme:light dark;--bg:#F4EFE6;--fg:#16140F;--meta:#6B5B45;--line:#D9CFBE}\n" +
             "@media (prefers-color-scheme:dark){:root{--bg:#16140F;--fg:#F4EFE6;--meta:#B49A78;--line:#332E26}}\n" +
@@ -74,7 +84,7 @@ public static class MaintenanceMode
             "p{margin:0}\n" +
             ".site{font:600 .8rem/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--meta);margin-bottom:1rem}\n" +
             "</style>\n</head>\n<body>\n<main>\n" +
-            $"<p class=\"site\">{name}</p>\n<h1>Back shortly</h1>\n<p>{text}</p>\n" +
+            $"<p class=\"site\">{name}</p>\n<h1>{WebUtility.HtmlEncode(heading)}</h1>\n<p>{text}</p>\n" +
             "</main>\n</body>\n</html>\n";
     }
 }

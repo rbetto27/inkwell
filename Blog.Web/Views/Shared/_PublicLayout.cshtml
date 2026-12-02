@@ -316,7 +316,7 @@
 	<!-- Alpine.js (self-hosted) -->
 	<script defer src="~/lib/alpinejs/alpine.min.js"></script>
 
-	<link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/feed" />
+	<link rel="alternate" type="application/rss+xml" title="@(Text["Public.Nav.RssFeed"])" href="/feed" />
 
 	@{
 		var orgBaseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
@@ -422,7 +422,7 @@
 }
 <body class="inkwell-root font-sans" data-preset="@inkwellPreset" style="color: var(--fg-body); background: var(--bg);">
 	@* Keyboard and screen-reader users land here first; the link stays visually hidden until it takes focus. *@
-	<a class="skip-link" href="#main">Skip to content</a>
+	<a class="skip-link" href="#main">@Text["Public.Nav.Skip"]</a>
 
 	@if (ViewData["HideLayoutChrome"] == null)
 	{

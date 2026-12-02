@@ -51,7 +51,7 @@
                 <div class="flex items-center gap-4 text-sm text-white/60">
                     <span class="flex items-center gap-2">
                         <i class="bi bi-person-circle"></i>
-                        @(string.IsNullOrEmpty(heroPost.AuthorName) ? "Anonymous" : heroPost.AuthorName)
+                        @(string.IsNullOrEmpty(heroPost.AuthorName) ? Text["Public.Comments.Anonymous"] : heroPost.AuthorName)
                     </span>
                     <span>•</span>
                     <span><i class="bi bi-calendar3 me-1"></i>@Dates.Long(heroPost.PublishedAt)</span>
@@ -123,7 +123,7 @@
         @if (!string.IsNullOrEmpty(searchTerm))
         {
             <div class="mb-8 flex items-center gap-3">
-                <span style="color: var(--muted-foreground);">Results for:</span>
+                <span style="color: var(--muted-foreground);">@Text["Public.Listing.ResultsForColon"]</span>
                 <span class="font-black text-2xl">"@searchTerm"</span>
                 <a href="/" class="text-xs px-3 py-1 rounded-full border hover:opacity-70" style="border-color: var(--border);">✕ Clear</a>
             </div>
@@ -136,7 +136,7 @@
                      style="border-color: var(--border); color: var(--muted-foreground);">
                     <i class="bi bi-journal-x"></i>
                 </div>
-                <h2 class="text-3xl font-black mt-4 uppercase">Nothing here yet</h2>
+                <h2 class="text-3xl font-black mt-4 uppercase">@Text["Public.Listing.NothingHerePlain"]</h2>
                 <p style="color: var(--muted-foreground);">Start writing your first story.</p>
                 <a href="/" class="mt-4 px-8 py-3 font-bold text-sm uppercase tracking-wider border-2 hover:bg-transparent transition-all"
                    style="background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);">Go Home</a>

@@ -26,7 +26,7 @@
         </h3>
         <div class="flex items-center gap-3 text-sm" style="color: var(--muted-foreground);">
             <!-- Author -->
-            <a href="#" rel="author"><i class="bi bi-person me-1"></i>@(string.IsNullOrEmpty(Model.AuthorName) ? "Anonymous" : Model.AuthorName)</a>
+            <a href="#" rel="author"><i class="bi bi-person me-1"></i>@(string.IsNullOrEmpty(Model.AuthorName) ? Text["Public.Comments.Anonymous"] : Model.AuthorName)</a>
             <!-- Date -->
             <time datetime="@Dates.Iso(Model.PublishedAt)"><i class="bi bi-calendar me-1"></i>@Dates.Medium(Model.PublishedAt)</time>
         </div>

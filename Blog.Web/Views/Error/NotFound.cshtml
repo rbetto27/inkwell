@@ -1,6 +1,6 @@
 @{
     Layout = "_PublicLayout";
-    ViewData["Title"] = "404 - Page Not Found";
+    ViewData["Title"] = Text["Public.NotFound.Title"];
     ViewData["Robots"] = "noindex,follow";
     var requested = ViewBag.RequestedPath as string ?? "";
     var popular = ViewBag.PopularPosts as List<Blog.Core.Domain.Post> ?? new List<Blog.Core.Domain.Post>();
@@ -13,20 +13,20 @@
    search seeded with it, and show what other readers open most. *@
 <section class="ink-404">
     <p class="ink-404__code" aria-hidden="true">404</p>
-    <h1>That page isn't here</h1>
+    <h1>@Text["Public.NotFound.Heading"]</h1>
     <p>
-        Nothing lives at <code>@requested</code>. It may have moved, the link may be out of date, or there may be a typo.
+        @Text["Public.NotFound.Missing"] <code>@requested</code>. @Text["Public.NotFound.Hint"]
     </p>
 
     <form method="get" action="/search" role="search">
-        <input type="search" name="q" value="@seed" placeholder="Search articles…" aria-label="Search articles" required minlength="2" />
-        <button type="submit">Search</button>
+        <input type="search" name="q" value="@seed" placeholder="@(Text["Public.Search.Placeholder"])" aria-label="@(Text["Public.Search.Label"])" required minlength="2" />
+        <button type="submit">@Text["Public.Search.Submit"]</button>
     </form>
 
     @if (popular.Count > 0)
     {
         <div class="ink-404__popular">
-            <h2>Most read</h2>
+            <h2>@Text["Public.NotFound.MostRead"]</h2>
             <ul>
                 @foreach (var p in popular)
                 {
@@ -37,7 +37,7 @@
     }
 
     <p class="ink-404__links">
-        <a href="/">Home</a> · <a href="/feed">RSS</a><span id="ink-404-back" hidden> · <button type="button" class="ink-404__back" onclick="history.back()">Go back</button></span>
+        <a href="/">@Text["Public.Nav.Home"]</a> · <a href="/feed">@Text["Public.Nav.Rss"]</a><span id="ink-404-back" hidden> · <button type="button" class="ink-404__back" onclick="history.back()">@Text["Public.NotFound.Back"]</button></span>
     </p>
 </section>
 <script>

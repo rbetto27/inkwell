@@ -146,7 +146,7 @@
             @if (Model.Page > 1)
             {
                 <a href="?page=@(Model.Page - 1)@baseQuery" class="text-sm font-black uppercase tracking-widest underline underline-offset-4 hover:opacity-50"
-                   style="color: var(--foreground);">← Newer</a>
+                   style="color: var(--foreground);">@Text["Public.Listing.Newer"]</a>
             }
             else { <span></span> }
 
@@ -157,7 +157,7 @@
             @if (Model.Page < Model.TotalPages)
             {
                 <a href="?page=@(Model.Page + 1)@baseQuery" class="text-sm font-black uppercase tracking-widest underline underline-offset-4 hover:opacity-50"
-                   style="color: var(--foreground);">Older →</a>
+                   style="color: var(--foreground);">@Text["Public.Listing.Older"]</a>
             }
             else { <span></span> }
         </div>

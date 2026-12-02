@@ -135,7 +135,7 @@
             @if (!string.IsNullOrEmpty(searchTerm))
             {
                 <div class="mb-4 flex items-center gap-2">
-                    <span class="text-sm" style="color: var(--muted-foreground);">Search results for:</span>
+                    <span class="text-sm" style="color: var(--muted-foreground);">@Text["Public.Listing.SearchResultsFor"]</span>
                     <span class="font-medium">"@searchTerm"</span>
                     <a href="/" class="text-xs px-2 py-0.5 ms-2 border border-dashed hover:opacity-80" style="border-color: var(--border);">Clear</a>
                 </div>
@@ -175,7 +175,7 @@
                     @if (Model.Page > 1)
                     {
                         <a class="uppercase hover:opacity-80 flex items-center text-sm gap-2" style="color: var(--muted-foreground);" href="?page=@(Model.Page - 1)@baseQuery">
-                            <i class="bi bi-arrow-left"></i> Newer Posts
+                            <i class="bi bi-arrow-left"></i> @Text["Public.Listing.NewerPosts"]
                         </a>
                     }
                     else
@@ -183,12 +183,12 @@
                         <span></span>
                     }
 
-                    <span class="text-sm" style="color: var(--muted-foreground);">Page @Model.Page of @Model.TotalPages</span>
+                    <span class="text-sm" style="color: var(--muted-foreground);">@Text.Get("Public.Listing.PageOf", ("page", Model.Page.ToString(CultureInfo.InvariantCulture)), ("pages", Model.TotalPages.ToString(CultureInfo.InvariantCulture)))</span>
 
                     @if (Model.Page < Model.TotalPages)
                     {
                         <a class="uppercase hover:opacity-80 flex items-center text-sm gap-2" style="color: var(--muted-foreground);" href="?page=@(Model.Page + 1)@baseQuery">
-                            Older Posts <i class="bi bi-arrow-right"></i>
+                            @Text["Public.Listing.OlderPosts"] <i class="bi bi-arrow-right"></i>
                         </a>
                     }
                     else
