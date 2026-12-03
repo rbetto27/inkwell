@@ -25,7 +25,7 @@
                     <i class="bi bi-funnel"></i> Filter Box
                 </h3>
                 @if (selectedCategories.Any() || selectedTags.Any()) {
-                    <a href="/" class="text-[10px] font-bold uppercase underline hover:opacity-70 text-red-500">Clear All</a>
+                    <a href="/" class="text-[10px] font-bold uppercase underline hover:opacity-70 text-red-500">@Text["Public.Listing.ClearSearch"]</a>
                 }
             </div>
             
@@ -36,7 +36,7 @@
                     if (allCats.Any())
                     {
                         <div class="flex-1">
-                            <h4 class="text-xs uppercase font-bold mb-3" style="color: var(--muted-foreground);">Categories</h4>
+                            <h4 class="text-xs uppercase font-bold mb-3" style="color: var(--muted-foreground);">@Text["Public.Listing.Categories"]</h4>
                             <div class="flex flex-wrap gap-2">
                                 <a href="/" class="px-3 py-1 rounded text-xs font-semibold border transition-all"
                                    style="background: @((!selectedCategories.Any() && !selectedTags.Any()) ? "var(--primary)" : "var(--muted)");
@@ -63,7 +63,7 @@
                     if (allTags.Any())
                     {
                         <div class="flex-1">
-                            <h4 class="text-xs uppercase font-bold mb-3" style="color: var(--muted-foreground);">Tags</h4>
+                            <h4 class="text-xs uppercase font-bold mb-3" style="color: var(--muted-foreground);">@Text["Public.Post.Tags"]</h4>
                             <div class="flex flex-wrap gap-2">
                                 @foreach (var tag in allTags)
                                 {
@@ -85,9 +85,9 @@
     @if (!string.IsNullOrEmpty(searchTerm))
     {
         <div class="mb-6 flex items-center gap-3">
-            <span style="color: var(--muted-foreground);">Search:</span>
+            <span style="color: var(--muted-foreground);">@Text["Public.Listing.SearchColon"]</span>
             <strong>"@searchTerm"</strong>
-            <a href="/" class="text-xs px-3 py-1 rounded-full border" style="border-color: var(--border);">Clear ✕</a>
+            <a href="/" class="text-xs px-3 py-1 rounded-full border" style="border-color: var(--border);">@Text["Public.Listing.ClearSearch"] ✕</a>
         </div>
     }
 
@@ -96,9 +96,9 @@
         <div class="py-24 flex flex-col items-center gap-4 text-center">
             <i class="bi bi-grid-3x3-gap text-6xl" style="color: var(--muted-foreground);"></i>
             <h3 class="text-2xl font-bold">@Text["Public.Listing.NoPosts"]</h3>
-            <p style="color: var(--muted-foreground);">Try adjusting your filters.</p>
+            <p style="color: var(--muted-foreground);">@Text["Public.Listing.TryFilters"]</p>
             <a href="/" class="mt-2 px-6 py-2.5 rounded-lg font-semibold text-sm"
-               style="background: var(--primary); color: var(--primary-foreground);">Back to Home</a>
+               style="background: var(--primary); color: var(--primary-foreground);">@Text["Public.Listing.BackHome"]</a>
         </div>
     }
     else

@@ -123,7 +123,7 @@
     </header>
 
     <!-- Author's articles -->
-    <h2 class="text-sm uppercase tracking-wide mb-2" style="color: var(--fg-meta);">Articles by @displayName (@Model.TotalItems)</h2>
+    <h2 class="text-sm uppercase tracking-wide mb-2" style="color: var(--fg-meta);">@Text.Get("Public.Listing.ArticlesBy", ("name", displayName)) (@Model.TotalItems)</h2>
     <div>
         @foreach (var post in Model.Items)
         {

@@ -25,7 +25,7 @@
             {
                 <span class="font-semibold" style="color: var(--foreground);">@string.Join(", ", selectedCategories)</span>
             }
-            <a href="/" class="ms-auto underline underline-offset-2 hover:opacity-50">Clear all</a>
+            <a href="/" class="ms-auto underline underline-offset-2 hover:opacity-50">@Text["Public.Listing.ClearSearch"]</a>
         </div>
     }
 
@@ -35,9 +35,9 @@
     {
         <div class="mb-14 border rounded-lg p-6 shadow-sm flex flex-col gap-6" style="background: var(--card); border-color: var(--border);">
             <div class="flex justify-between items-center pb-4 border-b" style="border-color: var(--border);">
-                <h3 class="text-xs uppercase tracking-[0.2em] font-bold" style="color: var(--foreground);">Filter Stories</h3>
+                <h3 class="text-xs uppercase tracking-[0.2em] font-bold" style="color: var(--foreground);">@Text["Public.Listing.FilterStories"]</h3>
                 @if (selectedCategories.Any() || selectedTags.Any()) {
-                    <a href="/" class="text-[10px] font-bold uppercase tracking-wider underline hover:opacity-50 text-red-500">Clear All</a>
+                    <a href="/" class="text-[10px] font-bold uppercase tracking-wider underline hover:opacity-50 text-red-500">@Text["Public.Listing.ClearSearch"]</a>
                 }
             </div>
             
@@ -45,7 +45,7 @@
                 @if (ViewBag.Categories != null && ((IEnumerable<Blog.Core.Domain.Category>)ViewBag.Categories).Any())
                 {
                     <div class="flex-1">
-                        <p class="text-[10px] uppercase tracking-[0.2em] font-bold mb-3" style="color: var(--muted-foreground);">Categories</p>
+                        <p class="text-[10px] uppercase tracking-[0.2em] font-bold mb-3" style="color: var(--muted-foreground);">@Text["Public.Listing.Categories"]</p>
                         <div class="flex flex-wrap gap-2">
                             <a href="/" class="px-3 py-1 text-xs font-semibold border transition-all hover:opacity-70" 
                                style="background: @((!selectedCategories.Any() && !selectedTags.Any()) ? "var(--foreground)" : "transparent"); color: @((!selectedCategories.Any() && !selectedTags.Any()) ? "var(--background)" : "var(--foreground)"); border-color: var(--border);">All</a>
@@ -86,9 +86,9 @@
     {
         <div class="py-20 text-center">
             <p class="text-6xl mb-6 opacity-20">◌</p>
-            <h3 class="text-3xl font-bold mb-2">Nothing Found</h3>
-            <p style="color: var(--muted-foreground);">Try a different search or browse all posts.</p>
-            <a href="/" class="inline-block mt-6 underline underline-offset-4 hover:opacity-50" style="color: var(--primary);">← All Posts</a>
+            <h3 class="text-3xl font-bold mb-2">@Text["Public.Listing.NothingFound"]</h3>
+            <p style="color: var(--muted-foreground);">@Text["Public.Listing.TryAnotherSearch"]</p>
+            <a href="/" class="inline-block mt-6 underline underline-offset-4 hover:opacity-50" style="color: var(--primary);">← @Text["Public.Listing.AllPosts"]</a>
         </div>
     }
     else

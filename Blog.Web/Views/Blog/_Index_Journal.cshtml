@@ -69,10 +69,10 @@
                             <p style="font-family:var(--sans);font-size:0.9375rem;line-height:1.7;color:var(--fg-body);margin:0 0 var(--sp-6);">@excerpt</p>
                         }
                         <div style="display:flex;align-items:center;gap:var(--sp-8);">
-                            <a href="/@post.Slug" style="font-family:var(--sans);font-size:13px;font-weight:600;color:var(--link);text-decoration:none;">Continue reading →</a>
+                            <a href="/@post.Slug" style="font-family:var(--sans);font-size:13px;font-weight:600;color:var(--link);text-decoration:none;">@Text["Public.Listing.Continue"] →</a>
                             @if (!string.IsNullOrEmpty(post.AuthorName))
                             {
-                                <span style="font-family:var(--sans);font-size:12px;color:var(--fg-meta);">by @post.AuthorName</span>
+                                <span style="font-family:var(--sans);font-size:12px;color:var(--fg-meta);">@Text["Public.Post.By"] @post.AuthorName</span>
                             }
                         </div>
                     </article>

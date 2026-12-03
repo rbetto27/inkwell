@@ -58,7 +58,7 @@ else
                 @Html.Raw("<" + heroHeading + @" style=""font-family:var(--serif);font-size:clamp(1.75rem,4vw,3rem);font-weight:700;line-height:1.15;color:#fff;margin:0;"">")@heroPost.Title@Html.Raw("</" + heroHeading + ">")
                 @if (!string.IsNullOrEmpty(heroPost.AuthorName))
                 {
-                    <p style="font-family:var(--sans);font-size:12px;color:rgba(255,255,255,.65);margin:var(--sp-4) 0 0;">by @heroPost.AuthorName · @Dates.Medium(heroPost.PublishedAt)</p>
+                    <p style="font-family:var(--sans);font-size:12px;color:rgba(255,255,255,.65);margin:var(--sp-4) 0 0;">@Text["Public.Post.By"] @heroPost.AuthorName · @Dates.Medium(heroPost.PublishedAt)</p>
                 }
             </div>
         </a>

@@ -40,7 +40,7 @@
             <p class="mb-2" style="color: var(--muted-foreground);">@(Model.Plaintext.Length > 150 ? Model.Plaintext.Substring(0, 150) + "..." : Model.Plaintext)</p>
         }
         <div class="relative">
-            <a href="/@Model.Slug" class="inline-flex py-2 px-4 border border-dashed hover:opacity-80" style="background: var(--muted); border-color: var(--border);">Read More</a>
+            <a href="/@Model.Slug" class="inline-flex py-2 px-4 border border-dashed hover:opacity-80" style="background: var(--muted); border-color: var(--border);">@Text["Public.Listing.ReadMore"]</a>
         </div>
     </div>
 </article>

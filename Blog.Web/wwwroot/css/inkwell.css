@@ -1829,7 +1829,10 @@ header:has(> .ink-nav-search), nav:has(> .ink-nav-search) { position: relative; 
 .ink-nav-search { position: absolute; inset-inline-end: 12px; top: 10px; z-index: 40; font-family: var(--sans); }
 header.ink-nav-bienaventura2 > .ink-nav-search { top: 6px; z-index: 60; }
 header.ink-nav-bienaventura2 > .ink-nav-search > summary { color: var(--primary); }
-.ink-bienaventura2-banner { display: block; width: 100%; height: clamp(168px, 28vw, 280px); object-fit: cover; }
+.ink-bienaventura2-banner { display: block; width: 100%; height: auto; }
+@media (min-width: 768px) {
+  .ink-bienaventura2-banner { max-height: 320px; object-fit: contain; object-position: center; }
+}
 .ink-b2-links { display: none; align-items: center; gap: 1.75rem; min-width: 0; }
 .ink-b2-burger { display: inline-flex; align-items: center; background: none; border: 0; padding: 0; color: var(--primary); cursor: pointer; }
 .ink-b2-dash { display: none; margin-inline-start: auto; }

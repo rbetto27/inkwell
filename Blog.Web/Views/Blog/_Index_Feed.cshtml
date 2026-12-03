@@ -24,7 +24,7 @@
         <div style="margin-bottom:var(--sp-8);padding-bottom:var(--sp-6);border-bottom:1px solid var(--border);">
             <span style="font-family:var(--sans);font-size:13px;color:var(--fg-muted);">@Text["Public.Listing.ResultsFor"]</span>
             <strong style="font-family:var(--serif);font-size:1.125rem;margin-inline-start:6px;">"@searchTerm"</strong>
-            <a href="/" style="margin-inline-start:12px;font-family:var(--sans);font-size:11px;color:var(--fg-muted);text-decoration:none;opacity:.7;">Clear ✕</a>
+            <a href="/" style="margin-inline-start:12px;font-family:var(--sans);font-size:11px;color:var(--fg-muted);text-decoration:none;opacity:.7;">@Text["Public.Listing.ClearSearch"] ✕</a>
         </div>
     }
 
@@ -32,7 +32,7 @@
     {
         <div style="padding:var(--sp-16) 0;text-align:center;">
             <p style="font-family:var(--serif);font-size:1.25rem;color:var(--fg-muted);">@Text["Public.Listing.NoPostsSentence"]</p>
-            <a href="/" style="display:inline-block;margin-top:var(--sp-6);font-family:var(--sans);font-size:13px;font-weight:600;color:var(--link);">Back to Home</a>
+            <a href="/" style="display:inline-block;margin-top:var(--sp-6);font-family:var(--sans);font-size:13px;font-weight:600;color:var(--link);">@Text["Public.Listing.BackHome"]</a>
         </div>
     }
     else
@@ -60,9 +60,9 @@
                             <time style="font-family:var(--sans);font-size:12px;color:var(--fg-meta);">@Dates.Medium(post.PublishedAt)</time>
                             @if (!string.IsNullOrEmpty(post.AuthorName))
                             {
-                                <span style="font-family:var(--sans);font-size:12px;color:var(--fg-meta);">by @post.AuthorName</span>
+                                <span style="font-family:var(--sans);font-size:12px;color:var(--fg-meta);">@Text["Public.Post.By"] @post.AuthorName</span>
                             }
-                            <a href="/@post.Slug" style="font-family:var(--sans);font-size:12px;font-weight:600;color:var(--link);text-decoration:none;">Read →</a>
+                            <a href="/@post.Slug" style="font-family:var(--sans);font-size:12px;font-weight:600;color:var(--link);text-decoration:none;">@Text["Public.Listing.ReadMore"] →</a>
                         </div>
                     </div>
                     @if (hasImage)

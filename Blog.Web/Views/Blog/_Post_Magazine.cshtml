@@ -142,7 +142,7 @@
 
         @* ── Share ───────────────────────────────────────────────── *@
         <div class="ink-share">
-            <span>Share this essay</span>
+            <span>@Text["Public.Post.ShareEssay"]</span>
             <a href="https://twitter.com/intent/tweet?url=@Uri.EscapeDataString(Context.Request.Scheme + "://" + Context.Request.Host + "/" + Model.Slug)&text=@Uri.EscapeDataString(Model.Title)"
                target="_blank" rel="noopener" class="ink-share-link" title="Share on X">
                 <i class="bi bi-twitter-x" style="font-size:14px;"></i>
