@@ -297,6 +297,7 @@ public class DeskAccessibilityTests
     [InlineData("Minimal")]
     [InlineData("Modern")]
     [InlineData("Neutral")]
+    [InlineData("Bienaventura2")]
     public void Every_footer_layout_renders_the_footer_menu(string layout)
     {
         var view = Web($"Views/Shared/Components/Footer/{layout}.cshtml");

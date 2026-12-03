@@ -246,15 +246,15 @@ public class ThemeSettingsController : Controller
         // Seed if not yet created
         await _themeSettings.SeedDefaultsAsync(userId, GetDefaultSettings());
 
-        // Most layouts borrow a navbar and footer. Feed and Bienaventura2 have their own navbar;
-        // Bienaventura2's footer stays Neutral, the same as Catalog.
+        // Most layouts borrow a navbar and footer. Feed and Bienaventura2 have their own navbar.
+        // Bienaventura2 has its own footer; Catalog stays on Neutral.
         var footerNavbarMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             { "Feed",       "Neutral"  }, { "Reader",     "Minimal"  }, { "Showcase",   "Modern"   },
             { "Bento",      "Grid"     }, { "Timeline",   "Neutral"  }, { "Stream",     "Neutral"  },
             { "Newsletter", "Minimal"  }, { "Journal",    "Classic"  }, { "Notebook",   "Classic"  },
             { "Studio",     "Magazine" }, { "Broadsheet", "Classic"  }, { "Almanac",    "Neutral"  },
-            { "Verdict",    "Modern"   }, { "Catalog",    "Neutral"  }, { "Bienaventura2", "Neutral" },
+            { "Verdict",    "Modern"   }, { "Catalog",    "Neutral"  }, { "Bienaventura2", "Bienaventura2" },
         };
         var footerLayout = footerNavbarMap.TryGetValue(presetId, out var fl) ? fl : presetId;
         var navbarLayout = presetId is "Feed" or "Bienaventura2" ? presetId : footerLayout;

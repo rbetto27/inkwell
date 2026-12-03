@@ -10,6 +10,8 @@
   "Public.Nav.Home": "Inicio",
   "Public.Nav.Rss": "RSS",
   "Public.Nav.RssFeed": "Canal RSS",
+  "Public.Footer.Copyright": "Copyright © {year} Bienaventurados. Todos los derechos reservados.",
+  "Public.Footer.ImplementedBy": "Implementado por",
   "Public.Search.Open": "Buscar en este sitio",
   "Public.Search.Title": "Buscar",
   "Public.Search.Placeholder": "Buscar artículos…",

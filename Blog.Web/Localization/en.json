@@ -10,6 +10,8 @@
   "Public.Nav.Home": "Home",
   "Public.Nav.Rss": "RSS",
   "Public.Nav.RssFeed": "RSS Feed",
+  "Public.Footer.Copyright": "Copyright © {year} Bienaventurados. All rights reserved.",
+  "Public.Footer.ImplementedBy": "Implemented by",
   "Public.Search.Open": "Search this site",
   "Public.Search.Title": "Search",
   "Public.Search.Placeholder": "Search articles…",
