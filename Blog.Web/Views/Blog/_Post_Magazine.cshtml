@@ -141,21 +141,36 @@
         }
 
         @* ── Share ───────────────────────────────────────────────── *@
-        <div class="ink-share">
+        @{
+            var shareUrl = Context.Request.Scheme + "://" + Context.Request.Host + "/" + Model.Slug;
+            var shareAddress = Uri.EscapeDataString(shareUrl);
+            var shareTitle = Uri.EscapeDataString(Model.Title ?? "");
+        }
+        <div class="ink-share" data-share data-share-url="@shareUrl" data-share-title="@Model.Title"
+             data-share-copied="@Text["Public.Post.LinkCopied"]" data-share-failed="@Text["Public.Post.CopyFailed"]">
             <span>@Text["Public.Post.ShareEssay"]</span>
-            <a href="https://twitter.com/intent/tweet?url=@Uri.EscapeDataString(Context.Request.Scheme + "://" + Context.Request.Host + "/" + Model.Slug)&text=@Uri.EscapeDataString(Model.Title)"
-               target="_blank" rel="noopener" class="ink-share-link" title="Share on X">
-                <i class="bi bi-twitter-x" style="font-size:14px;"></i>
+            <a href="https://twitter.com/intent/tweet?url=@shareAddress&text=@shareTitle"
+               target="_blank" rel="noopener" class="ink-share-link" title="@Text.Get("Public.Post.ShareOn", ("name", "X"))" aria-label="@Text.Get("Public.Post.ShareOn", ("name", "X"))">
+                <i class="bi bi-twitter-x" style="font-size:14px;" aria-hidden="true"></i>
             </a>
-            <a href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(Context.Request.Scheme + "://" + Context.Request.Host + "/" + Model.Slug)"
-               target="_blank" rel="noopener" class="ink-share-link" title="Share on Facebook">
-                <i class="bi bi-facebook" style="font-size:14px;"></i>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=@shareAddress"
+               target="_blank" rel="noopener" class="ink-share-link" title="@Text.Get("Public.Post.ShareOn", ("name", "Facebook"))" aria-label="@Text.Get("Public.Post.ShareOn", ("name", "Facebook"))">
+                <i class="bi bi-facebook" style="font-size:14px;" aria-hidden="true"></i>
             </a>
-            <a href="https://www.linkedin.com/shareArticle?mini=true&url=@Uri.EscapeDataString(Context.Request.Scheme + "://" + Context.Request.Host + "/" + Model.Slug)&title=@Uri.EscapeDataString(Model.Title)"
-               target="_blank" rel="noopener" class="ink-share-link" title="Share on LinkedIn">
-                <i class="bi bi-linkedin" style="font-size:14px;"></i>
+            <a href="https://www.linkedin.com/shareArticle?mini=true&url=@shareAddress&title=@shareTitle"
+               target="_blank" rel="noopener" class="ink-share-link" title="@Text.Get("Public.Post.ShareOn", ("name", "LinkedIn"))" aria-label="@Text.Get("Public.Post.ShareOn", ("name", "LinkedIn"))">
+                <i class="bi bi-linkedin" style="font-size:14px;" aria-hidden="true"></i>
             </a>
+            <a href="https://wa.me/?text=@Uri.EscapeDataString(((Model.Title ?? "") + " " + shareUrl).Trim())"
+               target="_blank" rel="noopener" class="ink-share-link" title="@Text.Get("Public.Post.ShareOn", ("name", "WhatsApp"))" aria-label="@Text.Get("Public.Post.ShareOn", ("name", "WhatsApp"))">
+                <i class="bi bi-whatsapp" style="font-size:14px;" aria-hidden="true"></i>
+            </a>
+            <button type="button" data-share-copy hidden class="ink-share-link" style="background:transparent;cursor:pointer;" title="@Text["Public.Post.CopyLink"]" aria-label="@Text["Public.Post.CopyLink"]">
+                <i class="bi bi-link-45deg" style="font-size:14px;" aria-hidden="true"></i>
+            </button>
+            <span role="status" aria-live="polite" data-share-status></span>
         </div>
+        <script src="~/js/inkwell-share.js" asp-append-version="true" defer></script>
 
         @* ── Related essays ──────────────────────────────────────── *@
         @{

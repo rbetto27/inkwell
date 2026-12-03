@@ -2,6 +2,8 @@
    two buttons that need a browser API: copy the post's address, and the device's own share sheet
    where there is one. Self-hosted; nothing is sent anywhere until the reader chooses to share. */
 (function () {
+	if (window.__inkwellShareBound) return;
+	window.__inkwellShareBound = true;
 	document.querySelectorAll('[data-share]').forEach(function (nav) {
 		var url = nav.getAttribute('data-share-url') || location.href;
 		var title = nav.getAttribute('data-share-title') || document.title;
@@ -12,13 +14,15 @@
 			setTimeout(function () { if (status.textContent === text) status.textContent = ''; }, 4000);
 		};
 
+		var copied = nav.getAttribute('data-share-copied') || 'Link copied.';
+		var failed = nav.getAttribute('data-share-failed') || 'The link could not be copied. Copy it from the address bar.';
 		var copy = nav.querySelector('[data-share-copy]');
 		if (copy && navigator.clipboard && navigator.clipboard.writeText) {
 			copy.hidden = false;
 			copy.addEventListener('click', function () {
 				navigator.clipboard.writeText(url).then(
-					function () { say('Link copied.'); },
-					function () { say('The link could not be copied. Copy it from the address bar.'); });
+					function () { say(copied); },
+					function () { say(failed); });
 			});
 		}
 
